@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Onde Estou">
+<meta name="theme-color" content="#0b0f14">
+<title>Onde Estou</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f14'/%3E%3Cpath d='M90 34c-22 0-40 17-40 39 0 29 40 73 40 73s40-44 40-73c0-22-18-39-40-39zm0 54a15 15 0 1 1 0-30 15 15 0 0 1 0 30z' fill='%2334d399'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0f14; --card:#141a22; --line:#232c38; --txt:#e8edf2; --mut:#8a97a6;
+    --go:#34d399; --go2:#065f46; --warn:#fbbf24; --stop:#f87171;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+  body{min-height:100dvh;display:flex;flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  header h1{font-size:17px;font-weight:600;margin:0;letter-spacing:.2px}
+  .pill{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--card);
+    border:1px solid var(--line);color:var(--mut);display:flex;gap:6px;align-items:center}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+  .pill.on .dot{background:var(--go);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 1.6s infinite}
+  .pill.on{color:var(--go)}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+  .now{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;
+    margin-bottom:14px;min-height:170px;display:flex;flex-direction:column;justify-content:center}
+  .lbl{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mut);margin-bottom:6px}
+  .freg{font-size:clamp(28px,8.5vw,44px);font-weight:700;line-height:1.08;word-break:break-word}
+  .sub{font-size:18px;color:var(--mut);margin-top:8px}
+  .meta{font-size:12px;color:var(--mut);margin-top:12px;min-height:16px}
+
+  .btns{display:grid;gap:12px;margin-bottom:14px}
+  button{font:inherit;border:0;border-radius:20px;cursor:pointer;color:var(--txt)}
+  .big{padding:26px 16px;font-size:22px;font-weight:700;display:flex;align-items:center;
+    justify-content:center;gap:12px}
+  .ask{background:#1f2937;border:1px solid var(--line)}
+  .ask:active{background:#273244}
+  .trip{background:var(--go2);border:1px solid #0b7a58}
+  .trip.on{background:#7f1d1d;border-color:#991b1b}
+  .big svg{width:28px;height:28px;flex:none}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px;margin-bottom:12px}
+  summary{padding:12px 0;font-size:15px;color:var(--mut);list-style:none;cursor:pointer}
+  summary::-webkit-details-marker{display:none}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;
+    border-top:1px solid var(--line);font-size:15px}
+  .row small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+  input[type=range]{width:130px}
+  select{font:inherit;font-size:14px;background:#0f141b;color:var(--txt);border:1px solid var(--line);
+    border-radius:10px;padding:6px 8px;max-width:170px}
+  .sw{position:relative;width:50px;height:30px;flex:none}
+  .sw input{opacity:0;width:0;height:0}
+  .sw span{position:absolute;inset:0;background:#2b3542;border-radius:999px;transition:.2s}
+  .sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;
+    border-radius:50%;transition:.2s}
+  .sw input:checked+span{background:var(--go)}
+  .sw input:checked+span:before{transform:translateX(20px)}
+
+  .log{list-style:none;margin:0;padding:0 0 8px}
+  .log li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  .log li span:last-child{color:var(--mut);white-space:nowrap}
+  .empty{color:var(--mut);font-size:14px;padding:10px 0 12px;border-top:1px solid var(--line)}
+  .warn{background:#2a2110;border:1px solid #4a3a12;color:var(--warn);font-size:13px;border-radius:14px;
+    padding:10px 12px;margin-bottom:12px;display:none;line-height:1.4}
+  .linkbtn{background:none;color:var(--mut);font-size:13px;text-decoration:underline;padding:4px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Onde Estou</h1>
+  <div class="pill" id="statusPill"><span class="dot"></span><span id="statusTxt">Parado</span></div>
+</header>
+
+<div class="warn" id="warn"></div>
+
+<section class="now" aria-live="polite">
+  <div class="lbl" id="nowLbl">Freguesia</div>
+  <div class="freg" id="freg">—</div>
+  <div class="sub" id="sub">Toca num botão para começar</div>
+  <div class="meta" id="meta"></div>
+</section>
+
+<div class="btns">
+  <button class="big ask" id="askBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    Onde estou?
+  </button>
+  <button class="big trip" id="tripBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17M7.5 11 9 7h6l1.5 4"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+    <span id="tripTxt">Iniciar modo viagem</span>
+  </button>
+</div>
+
+<details>
+  <summary>⚙️ Definições</summary>
+  <div class="row">
+    <div>Dizer também o concelho<small>Ex.: "Fonte Arcada, Póvoa de Lanhoso"</small></div>
+    <label class="sw"><input type="checkbox" id="optConcelho"><span></span></label>
+  </div>
+  <div class="row">
+    <div>Avisar só ao mudar de concelho<small>Para viagens longas (menos falas)</small></div>
+    <label class="sw"><input type="checkbox" id="optOnlyConcelho"><span></span></label>
+  </div>
+  <div class="row">
+    <div>Encurtar "União das freguesias"<small>Diz só "Ápulia e Fão"</small></div>
+    <label class="sw"><input type="checkbox" id="optShort" checked><span></span></label>
+  </div>
+  <div class="row">
+    <div>Velocidade da voz</div>
+    <input type="range" id="optRate" min="0.7" max="1.3" step="0.05" value="1">
+  </div>
+  <div class="row">
+    <div>Voz</div>
+    <select id="optVoice"></select>
+  </div>
+  <div class="row">
+    <div>Testar voz</div>
+    <button class="linkbtn" id="testVoice">Ouvir exemplo</button>
+  </div>
+</details>
+
+<details open>
+  <summary>🧭 Por onde passei</summary>
+  <ul class="log" id="log"></ul>
+  <div class="empty" id="logEmpty">Ainda nada nesta viagem.</div>
+  <button class="linkbtn" id="clearLog" style="margin-bottom:10px">Limpar lista</button>
+</details>
+
+<script>
+(() => {
+  // ---------- estado ----------
+  const $ = id => document.getElementById(id);
+  const LS = {
+    get(k, d){ try{ const v = localStorage.getItem('ondeestou.'+k); return v===null? d : JSON.parse(v);}catch(e){return d;} },
+    set(k, v){ try{ localStorage.setItem('ondeestou.'+k, JSON.stringify(v)); }catch(e){} }
+  };
+
+  const opts = {
+    concelho: LS.get('concelho', false),
+    onlyConcelho: LS.get('onlyConcelho', false),
+    short: LS.get('short', true),
+    rate: LS.get('rate', 1),
+    voice: LS.get('voice', '')
+  };
+
+  let tripOn = false;
+  let watchId = null;
+  let wakeLock = null;
+  let lastFix = null;          // última posição recebida
+  let lastQuery = null;        // {lat, lon, t} da última consulta à API
+  let current = null;          // {freguesia, concelho, distrito, key}
+  let previous = null;         // {key, leftAt}
+  let busy = false;
+  let log = LS.get('log', []);
+
+  const MIN_INTERVAL_MS = 12000;  // nunca consultar mais que 1x / 12 s (limite da API: 900 / 15 min)
+  const MAX_INTERVAL_MS = 45000;  // mesmo parado, verifica a cada 45 s
+  const MIN_MOVE_M = 120;         // ou quando andar mais de 120 m
+  const FLAP_MS = 60000;          // não volta a anunciar a freguesia de onde acabou de sair (fronteiras)
+
+  // ---------- utilidades ----------
+  function dist(a, b){
+    const R = 6371000, toR = x => x*Math.PI/180;
+    const dLat = toR(b.lat-a.lat), dLon = toR(b.lon-a.lon);
+    const s = Math.sin(dLat/2)**2 + Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dLon/2)**2;
+    return 2*R*Math.asin(Math.sqrt(s));
+  }
+  function hhmm(t){ return new Date(t).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}); }
+  function spokenFreg(name){
+    if(!opts.short || !name) return name;
+    return name
+      .replace(/^Uni[aã]o das [Ff]reguesias d[eoa]s?\s+/,'')
+      .replace(/^Uni[aã]o de [Ff]reguesias d[eoa]s?\s+/,'');
+  }
+  function setStatus(txt, on){
+    $('statusTxt').textContent = txt;
+    $('statusPill').classList.toggle('on', !!on);
+  }
+  function warn(msg){
+    const w = $('warn');
+    if(!msg){ w.style.display='none'; return; }
+    w.textContent = msg; w.style.display='block';
+  }
+
+  // ---------- voz ----------
+  let voices = [];
+  function loadVoices(){
+    voices = (speechSynthesis.getVoices() || []).filter(v => /^pt/i.test(v.lang));
+    voices.sort((a,b) => (b.lang==='pt-PT') - (a.lang==='pt-PT'));
+    const sel = $('optVoice');
+    sel.innerHTML = '';
+    if(!voices.length){
+      sel.innerHTML = '<option value="">Predefinida</option>'; return;
+    }
+    voices.forEach(v => {
+      const o = document.createElement('option');
+      o.value = v.voiceURI; o.textContent = `${v.name} (${v.lang})`;
+      sel.appendChild(o);
+    });
+    if(opts.voice && voices.some(v => v.voiceURI===opts.voice)) sel.value = opts.voice;
+  }
+  if('speechSynthesis' in window){
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  function pickVoice(){
+    if(!voices.length) return null;
+    return voices.find(v => v.voiceURI===opts.voice) || voices.find(v => v.lang==='pt-PT') || voices[0];
+  }
+  function speak(text){
+    if(!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice();
+    if(v){ u.voice = v; u.lang = v.lang; } else { u.lang = 'pt-PT'; }
+    u.rate = opts.rate;
+    speechSynthesis.speak(u);
+  }
+  // O iOS só deixa falar depois de um toque do utilizador: "desbloqueia" a voz no primeiro toque.
+  let unlocked = false;
+  function unlockSpeech(){
+    if(unlocked || !('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0; speechSynthesis.speak(u);
+    unlocked = true;
+  }
+
+  // ---------- localização ----------
+  function getPosition(){
+    return new Promise((res, rej) => {
+      navigator.geolocation.getCurrentPosition(
+        p => res({lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, t:Date.now()}),
+        rej, {enableHighAccuracy:true, timeout:15000, maximumAge:5000});
+    });
+  }
+
+  async function lookup(lat, lon){
+    // 1) Portugal: geoapi.pt (CAOP oficial — freguesia/concelho/distrito)
+    try{
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(`https://json.geoapi.pt/gps/${lat.toFixed(6)},${lon.toFixed(6)}`, {signal:ctl.signal});
+      clearTimeout(to);
+      if(r.ok){
+        const j = await r.json();
+        if(j && j.freguesia){
+          return { freguesia:j.freguesia, concelho:j.concelho||'', distrito:j.distrito||'', pt:true };
+        }
+      }
+    }catch(e){ /* cai para o plano B */ }
+
+    // 2) Fora de Portugal (ex.: Brasil) ou se a geoapi falhar: OpenStreetMap
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=pt&lat=${lat}&lon=${lon}`, {signal:ctl.signal});
+    clearTimeout(to);
+    if(!r.ok) throw new Error('Sem resposta do serviço de mapas');
+    const j = await r.json(); const a = j.address || {};
+    const bairro = a.suburb || a.city_district || a.neighbourhood || a.quarter || a.village || a.hamlet || '';
+    const cidade = a.city || a.town || a.municipality || a.village || a.county || '';
+    const estado = a.state || '';
+    return { freguesia: bairro || cidade, concelho: bairro ? cidade : '', distrito: estado, pt:false };
+  }
+
+  function render(info, when){
+    const pt = info.pt;
+    $('nowLbl').textContent = pt ? 'Freguesia' : 'Bairro / localidade';
+    $('freg').textContent = info.freguesia || '—';
+    $('sub').textContent = [info.concelho, info.distrito].filter(Boolean).join(' · ') || ' ';
+    $('meta').textContent = 'Atualizado às ' + hhmm(when || Date.now());
+  }
+
+  function addLog(info){
+    log.unshift({ f: info.freguesia, c: info.concelho, t: Date.now() });
+    log = log.slice(0, 60);
+    LS.set('log', log);
+    drawLog();
+  }
+  function drawLog(){
+    const ul = $('log'); ul.innerHTML = '';
+    $('logEmpty').style.display = log.length ? 'none' : 'block';
+    log.forEach(x => {
+      const li = document.createElement('li');
+      const a = document.createElement('span'); a.textContent = x.c ? `${x.f} · ${x.c}` : x.f;
+      const b = document.createElement('span'); b.textContent = hhmm(x.t);
+      li.append(a, b); ul.appendChild(li);
+    });
+  }
+
+  function phrase(info, mode){
+    const f = spokenFreg(info.freguesia);
+    const c = info.concelho;
+    const label = info.pt ? 'freguesia de' : '';
+    if(mode === 'ask'){
+      if(info.pt) return `Está em ${f}, concelho de ${c}.`;
+      return c ? `Está em ${f}, ${c}.` : `Está em ${f}.`;
+    }
+    if(mode === 'concelho'){
+      return info.pt ? `Entrou no concelho de ${c}. Freguesia de ${f}.` : `Entrou em ${c || f}.`;
+    }
+    // mudou só de freguesia
+    if(opts.concelho && c) return `${f}, ${c}.`;
+    return `${f}.`;
+  }
+
+  // ---------- modo manual ----------
+  async function askNow(){
+    unlockSpeech();
+    if(busy) return;
+    busy = true;
+    $('askBtn').disabled = true;
+    setStatus('A localizar…', tripOn);
+    try{
+      const p = await getPosition();
+      lastFix = p;
+      const info = await lookup(p.lat, p.lon);
+      lastQuery = {lat:p.lat, lon:p.lon, t:Date.now()};
+      render(info);
+      speak(phrase(info, 'ask'));
+      const key = info.freguesia + '|' + info.concelho;
+      if(!current || current.key !== key){
+        if(current) previous = {key:current.key, leftAt:Date.now()};
+        current = {...info, key};
+        addLog(info);
+      }
+      warn('');
+    }catch(e){
+      handleErr(e);
+    }finally{
+      busy = false;
+      $('askBtn').disabled = false;
+      setStatus(tripOn ? 'Modo viagem' : 'Parado', tripOn);
+    }
+  }
+
+  // ---------- modo viagem ----------
+  async function maybeCheck(force){
+    if(!tripOn || busy || !lastFix) return;
+    const now = Date.now();
+    if(lastQuery && !force){
+      const elapsed = now - lastQuery.t;
+      if(elapsed < MIN_INTERVAL_MS) return;
+      const moved = dist(lastQuery, lastFix);
+      if(moved < MIN_MOVE_M && elapsed < MAX_INTERVAL_MS) return;
+    }
+    busy = true;
+    try{
+      const {lat, lon} = lastFix;
+      const info = await lookup(lat, lon);
+      lastQuery = {lat, lon, t:Date.now()};
+      render(info);
+      warn('');
+      const key = info.freguesia + '|' + info.concelho;
+      if(!current){                     // primeira leitura da viagem
+        current = {...info, key};
+        addLog(info);
+        speak(info.pt ? `Modo viagem ligado. Está em ${spokenFreg(info.freguesia)}, ${info.concelho}.` : `Modo viagem ligado. ${phrase(info,'ask')}`);
+        return;
+      }
+      if(key === current.key) return;
+      // evitar "pingue-pongue" na fronteira
+      const flapping = previous && previous.key === key && (Date.now() - previous.leftAt) < FLAP_MS;
+      const concelhoChanged = info.concelho && info.concelho !== current.concelho;
+      previous = {key: current.key, leftAt: Date.now()};
+      current = {...info, key};
+      addLog(info);
+      if(flapping) return;
+      if(concelhoChanged) speak(phrase(info, 'concelho'));
+      else if(!opts.onlyConcelho) speak(phrase(info, 'freg'));
+    }catch(e){
+      handleErr(e, true);
+    }finally{
+      busy = false;
+    }
+  }
+
+  async function startTrip(){
+    unlockSpeech();
+    if(!('geolocation' in navigator)){ warn('Este navegador não tem GPS disponível.'); return; }
+    tripOn = true;
+    current = null; previous = null; lastQuery = null;
+    $('tripBtn').classList.add('on');
+    $('tripTxt').textContent = 'Parar modo viagem';
+    setStatus('Modo viagem', true);
+    await keepAwake();
+    watchId = navigator.geolocation.watchPosition(
+      p => { lastFix = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, t:Date.now()}; maybeCheck(!lastQuery); },
+      e => handleErr(e, true),
+      {enableHighAccuracy:true, maximumAge:3000, timeout:20000}
+    );
+    // relógio de segurança: mesmo que o GPS não "empurre" posições, verifica de tempos a tempos
+    tick = setInterval(() => maybeCheck(false), 5000);
+  }
+  let tick = null;
+
+  function stopTrip(){
+    tripOn = false;
+    if(watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+    clearInterval(tick); tick = null;
+    releaseAwake();
+    $('tripBtn').classList.remove('on');
+    $('tripTxt').textContent = 'Iniciar modo viagem';
+    setStatus('Parado', false);
+    speak('Modo viagem desligado.');
+  }
+
+  // ---------- manter o ecrã ligado ----------
+  async function keepAwake(){
+    try{
+      if('wakeLock' in navigator){
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener?.('release', () => { wakeLock = null; });
+      }
+    }catch(e){ /* sem suporte: o utilizador tem de desligar o bloqueio automático */ }
+  }
+  function releaseAwake(){ try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock = null; }
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible'){
+      if(tripOn && !wakeLock) keepAwake();
+      if(tripOn) maybeCheck(true);
+    } else if(tripOn){
+      setStatus('Em pausa (app fechada)', false);
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible' && tripOn) setStatus('Modo viagem', true);
+  });
+
+  function handleErr(e, quiet){
+    let msg = 'Não consegui saber onde estás. Tenta outra vez.';
+    if(e && e.code === 1) msg = 'O GPS está bloqueado para esta página. No iPhone: Definições › Privacidade › Serviços de localização › Safari (ou a app) › "Ao usar a app" e "Localização exata" ligada.';
+    else if(e && e.code === 2) msg = 'Sem sinal de GPS neste momento.';
+    else if(e && e.code === 3) msg = 'O GPS demorou demasiado a responder.';
+    else if(e && (e.name === 'AbortError' || e.name === 'TypeError')) msg = 'Sem internet de momento — volto a tentar sozinho.';
+    warn(msg);
+    if(!quiet) speak(msg.split('.')[0] + '.');
+  }
+
+  // ---------- definições ----------
+  $('optConcelho').checked = opts.concelho;
+  $('optOnlyConcelho').checked = opts.onlyConcelho;
+  $('optShort').checked = opts.short;
+  $('optRate').value = opts.rate;
+  $('optConcelho').onchange = e => { opts.concelho = e.target.checked; LS.set('concelho', opts.concelho); };
+  $('optOnlyConcelho').onchange = e => { opts.onlyConcelho = e.target.checked; LS.set('onlyConcelho', opts.onlyConcelho); };
+  $('optShort').onchange = e => { opts.short = e.target.checked; LS.set('short', opts.short); };
+  $('optRate').oninput = e => { opts.rate = parseFloat(e.target.value); LS.set('rate', opts.rate); };
+  $('optVoice').onchange = e => { opts.voice = e.target.value; LS.set('voice', opts.voice); };
+  $('testVoice').onclick = () => { unlockSpeech(); speak('Entrou no concelho de Póvoa de Lanhoso. Freguesia de Fonte Arcada e Oliveira.'); };
+  $('clearLog').onclick = () => { log = []; LS.set('log', log); drawLog(); };
+
+  $('askBtn').onclick = askNow;
+  $('tripBtn').onclick = () => tripOn ? stopTrip() : startTrip();
+
+  drawLog();
+  if(!('speechSynthesis' in window)) warn('Este navegador não consegue falar. Usa o Safari no iPhone.');
+})();
+</script>
+</body>
+</html>
