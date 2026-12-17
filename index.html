@@ -492,6 +492,43 @@
     .modal-box{width:100%; border-radius:16px 16px 0 0; padding-bottom:calc(22px + env(safe-area-inset-bottom))}
     .cc-box{width:100%; max-height:84vh}
   }
+  /* ---------- janelinha do app de Mac (barra de menus) ---------- */
+  @media (max-width:860px){
+    html.in-mac-app .main{scrollbar-width:none}
+    html.in-mac-app .main::-webkit-scrollbar{display:none}
+    html.in-mac-app .bar{padding:10px 12px 8px; gap:8px}
+    html.in-mac-app .search input{height:36px; font-size:14px; padding-left:40px}
+    html.in-mac-app .search .ic{top:8px}
+    html.in-mac-app .search .clear{top:7px}
+    html.in-mac-app .bar .chips{gap:6px; margin:0 -12px; padding:0 12px 2px}
+    html.in-mac-app .chip{height:28px; padding:0 11px; font-size:12px}
+    html.in-mac-app .content{padding:2px 12px 20px}
+    html.in-mac-app h1.greet{display:none}
+    html.in-mac-app .bank-row{margin:8px 0 12px}
+    html.in-mac-app .bank-row .chip{min-width:34px}
+    html.in-mac-app .quick.icons{grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 10px}
+    html.in-mac-app .quick.icons .qk{flex-direction:column; align-items:stretch; height:auto; background:none; overflow:visible; border-radius:0}
+    html.in-mac-app .quick.icons .qk .art{width:100%; height:auto; aspect-ratio:1; border-radius:12px; box-shadow:0 6px 16px rgba(0,0,0,.35); transition:transform .15s}
+    html.in-mac-app .quick.icons .qk:hover .art{transform:translateY(-2px)}
+    html.in-mac-app .quick.icons .qk .art .mono{font-size:22px}
+    html.in-mac-app .quick.icons .qk .nm{padding:6px 0 0; font-size:11px; font-weight:500; line-height:1.25; text-align:center; -webkit-line-clamp:2; color:var(--mut)}
+    html.in-mac-app .quick.icons .qk[aria-current="true"] .art{box-shadow:0 0 0 2px var(--acc), 0 6px 16px rgba(0,0,0,.35)}
+    html.in-mac-app .quick.icons .qk[aria-current="true"] .nm{color:var(--acc)}
+    html.in-mac-app .quick.icons .qk.empty{grid-column:auto; border:0; background:none}
+    html.in-mac-app .quick.icons .qk.empty .art{background:transparent !important; border:1.5px dashed var(--line); box-shadow:none; color:var(--dim)}
+    html.in-mac-app .quick.icons .qk.empty .nm{color:var(--dim)}
+    html.in-mac-app .quick.icons .qk.over .art{box-shadow:0 0 0 2px var(--txt)}
+    html.in-mac-app .shelf{margin-top:22px}
+    html.in-mac-app .shelf-head h2{font-size:17px}
+    html.in-mac-app .cards{grid-auto-columns:112px}
+    html.in-mac-app .card{min-width:112px}
+    html.in-mac-app .card .nm{font-size:13px}
+    html.in-mac-app .player{margin:0 8px 4px}
+    html.in-mac-app .player #next{display:grid !important}
+    html.in-mac-app .tabs{padding:2px 4px 6px}
+    html.in-mac-app .tab{font-size:10px; padding:4px 0}
+    html.in-mac-app .tab svg{width:20px; height:20px}
+  }
   @media (hover:none){ .tr .more,.best-side .more{opacity:1} .qk:hover{background:rgba(255,255,255,.08)} .card:hover{background:transparent} }
   @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }
 </style>
@@ -942,17 +979,21 @@ function fillCards(box, list, q){
 function renderQuick(){
   const box = $("#quick"); if (!box) return;
   const tabs = $("#homeBanks");
-  tabs.innerHTML = BANKS.map((L,bi) => `<button class="chip" data-b="${bi}" aria-pressed="${bi === bank}">Banco ${L}</button>`).join("");
+  // no app de Mac (janelinha da barra de menus) as memórias viram uma grelha de logos
+  const compact = document.documentElement.classList.contains("in-mac-app") && matchMedia("(max-width:860px)").matches;
+  box.classList.toggle("icons", compact);
+  tabs.innerHTML = BANKS.map((L,bi) => `<button class="chip" data-b="${bi}" aria-pressed="${bi === bank}">${compact ? "" : "Banco "}${L}</button>`).join("");
   tabs.querySelectorAll("button").forEach(b => b.onclick = () => setBank(+b.dataset.b));
   const list = slots.slice(bank*PER, bank*PER+PER);
   box.innerHTML = list.map((s,k) => {
     const i = bank*PER + k;
+    if (!s && compact) return `<div class="qk empty" data-slot="${i}" title="Posição livre: clique direito numa rádio → Guardar"><div class="art"><span class="mono">+</span></div><span class="nm">${slotLabel(i)}</span></div>`;
     if (!s){
       if (list.findIndex(x => !x) !== k) return "";        // só mostra a primeira posição livre
       const free = list.filter(x => !x).length;
       return `<div class="qk empty" data-slot="${i}"><div class="art" style="--s:64px"><span class="mono" style="font-size:22px">+</span></div><span class="nm">${free} ${free === 1 ? "posição livre" : "posições livres"} · ${matchMedia("(hover:none)").matches ? "carregue sem soltar numa rádio para guardar" : "tecla S guarda a rádio a tocar"}</span></div>`;
     }
-    return `<button class="qk" data-slot="${i}" aria-current="${same(s,current)}" draggable="true">${art(s,"",64)}<span class="nm">${esc(s.name)}</span><span class="tag">${slotLabel(i)}</span><span class="fab">${isLive(s) ? PAUSE : PLAY}</span></button>`;
+    return `<button class="qk" data-slot="${i}" aria-current="${same(s,current)}" draggable="true" title="${esc(slotLabel(i) + " · " + s.name)}">${art(s,"",compact ? 80 : 64)}<span class="nm">${esc(s.name)}</span><span class="tag">${slotLabel(i)}</span><span class="fab">${isLive(s) ? PAUSE : PLAY}</span></button>`;
   }).join("");
   hydrate(box);
   box.querySelectorAll(".qk[data-slot]").forEach(el => wireSlot(el, +el.dataset.slot));

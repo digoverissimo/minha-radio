@@ -27,6 +27,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     var bigWindow: NSWindow?
     var state = RadioState()
     var hotKeyRefs: [EventHotKeyRef?] = []
+    var showTitleInBar: Bool {
+        get { UserDefaults.standard.object(forKey: "mostrarMusicaNaBarra") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "mostrarMusicaNaBarra") }
+    }
 
     // ---------- arranque ----------
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -51,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         popover.behavior = .transient
         popover.animates = true
 
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
             button.target = self
             button.action = #selector(statusClicked(_:))
@@ -73,6 +77,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Minha Rádio")
         image?.isTemplate = true
         button.image = image
+        // nome da música (ou da rádio) ao lado do ícone, como no Spotify
+        let text = state.song.isEmpty ? state.name : state.song
+        if showTitleInBar && state.on && !text.isEmpty {
+            let short = text.count > 32 ? String(text.prefix(31)) + "…" : text
+            button.imagePosition = .imageLeft
+            button.attributedTitle = NSAttributedString(string: " " + short, attributes: [
+                .font: NSFont.menuBarFont(ofSize: 0),
+                .baselineOffset: 0.5
+            ])
+        } else {
+            button.imagePosition = .imageOnly
+            button.title = ""
+        }
         var tip = "Minha Rádio"
         if !state.name.isEmpty { tip = state.name + (state.on ? " — no ar" : " — desligado") }
         if !state.song.isEmpty { tip += "\n♪ " + state.song }
@@ -138,6 +155,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         menu.addItem(.separator())
         menu.addItem(item("Abrir o rádio", #selector(openPopoverFromMenu), "r", [.command, .option]))
         menu.addItem(item("Abrir em janela grande", #selector(openBigWindow)))
+        let title = item("Mostrar a música na barra", #selector(toggleTitle))
+        title.state = showTitleInBar ? .on : .off
+        menu.addItem(title)
         let login = item("Abrir ao iniciar sessão", #selector(toggleLogin))
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
@@ -168,6 +188,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     @objc func openPopoverFromMenu() { DispatchQueue.main.async { self.showPopover() } }
     @objc func reloadPage() { webView.reload() }
     @objc func quit() { NSApp.terminate(nil) }
+
+    @objc func toggleTitle() { showTitleInBar.toggle(); updateStatusIcon() }
 
     @objc func toggleLogin() {
         do {
