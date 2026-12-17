@@ -1063,7 +1063,7 @@ $("#clear").onclick = () => { $("#q").value = ""; $("#clear").hidden = true; $("
 
 
 /* ======================= biblioteca (lateral) ======================= */
-function setBank(b){ bank = b; store.set("radio.bank", b); renderLib(); renderQuick(); renderPicker(); }
+function setBank(b){ bank = b; store.set("radio.bank", b); renderLib(); renderQuick(); renderPicker(); nativeSync(); }
 function renderMemories(c){
   setHeaderHue(current ? hueOf(current.name) : 200);
   c.innerHTML = `<h1 class="greet">As minhas memórias</h1>
@@ -1115,7 +1115,7 @@ function wireSlot(el, i){
   el.ondragleave = () => el.classList.remove("over");
   el.ondrop = e => { e.preventDefault(); el.classList.remove("over"); if (dragFrom < 0 || dragFrom === i) return; [slots[i], slots[dragFrom]] = [slots[dragFrom], slots[i]]; dragFrom = -1; saveSlots(); };
 }
-function saveSlots(){ store.set("radio.slots", slots); renderLib(); renderQuick(); renderPicker(); syncSave(); }
+function saveSlots(){ store.set("radio.slots", slots); renderLib(); renderQuick(); renderPicker(); syncSave(); nativeSync(); }
 
 /* ======================= guardar ======================= */
 let pickTarget = null;   // rádio a guardar (por defeito, a que está a tocar)
@@ -1191,6 +1191,7 @@ function step(d){
 }
 let state = "off";
 function setState(k, msg){
+  setTimeout(nativeSync, 0);
   state = k;
   const on = k === "on" || k === "busy";
   document.body.classList.toggle("is-on", on);
@@ -1232,6 +1233,7 @@ audio.addEventListener("error", () => {
 });
 
 function refreshNow(){
+  setTimeout(nativeSync, 0);
   const s = current;
   ["#play","#prev","#next","#shuffle","#plMore"].forEach(id => $(id).disabled = !s);
   syncSave();
@@ -1741,6 +1743,32 @@ document.addEventListener("keydown", e => {
 });
 
 /* ======================= início ======================= */
+/* ======================= app de Mac (barra de menus) ======================= */
+// O app de Mac controla o rádio por aqui e recebe o estado para o seu menu.
+window.minhaRadio = {
+  toggle(){ if (current) toggle(); else { const s = slots.find(Boolean) || recent[0]; if (s) play(s, slots.filter(Boolean)); } },
+  next(){ step(1); },
+  prev(){ step(-1); },
+  slot(i){ const s = slots[i]; if (s) play(s, slots.filter(Boolean)); }
+};
+const nativeBridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.radio;
+let nativeT;
+function nativeSync(){
+  if (!nativeBridge) return;
+  clearTimeout(nativeT);
+  nativeT = setTimeout(() => {
+    try{
+      nativeBridge.postMessage({
+        on: state === "on", busy: state === "busy",
+        name: current ? current.name : "", song: lastSong || "",
+        bank: BANKS[bank],
+        slots: slots.map((s,i) => s ? {label: slotLabel(i), name: s.name, index: i} : null).filter(Boolean).slice(0, 16)
+      });
+    }catch(e){}
+  }, 150);
+}
+if (nativeBridge) document.documentElement.classList.add("in-mac-app");
+
 volUI(); renderLib(); refreshNow(); go({name:"home"}, false);
 setTimeout(refreshSaved, 1500);
 if (current) setState("off", "Carregue em ▶ para ouvir");
