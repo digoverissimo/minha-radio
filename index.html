@@ -1195,9 +1195,14 @@ function renderMemories(c){
     <div class="mem-list" id="memList"></div>
     <div class="mem-backup"><h3>Cópia de segurança</h3>
       <p>As memórias ficam guardadas só neste aparelho. Exporte um arquivo para não as perder, ou importe o arquivo que exportou noutro aparelho.</p>
-      <div class="row"><button class="btn" id="mExport">Exportar</button><button class="btn" id="mImport">Importar…</button></div></div>`;
+      <div class="row"><button class="btn" id="mExport">Exportar</button><button class="btn" id="mImport">Importar…</button></div></div>
+    <div class="mem-backup"><h3>Levar as memórias para outro app</h3>
+      <p>Para usar as suas rádios no carro com um app que tem CarPlay (Eter, rrradio.org ou VLC). Copie a lista e cole o endereço de cada rádio no outro app, ou descarregue a lista .m3u para abrir no VLC.</p>
+      <div class="row"><button class="btn pri" id="mCopyUrls">Copiar endereços</button><button class="btn" id="mM3u">Descarregar .m3u</button></div></div>`;
   $("#mExport").onclick = exportBackup;
   $("#mImport").onclick = () => $("#importFile").click();
+  $("#mCopyUrls").onclick = copyUrls;
+  $("#mM3u").onclick = downloadM3u;
   renderLib();
 }
 function renderLib(){
@@ -1690,6 +1695,26 @@ function showPlainMenu(title, items, x, y){
   m.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + "px";
   m.querySelector("button")?.focus();
 }
+/* ---------- endereços das memórias para outros apps (CarPlay) ---------- */
+function memList(){ return slots.map((s,i) => s ? {label: slotLabel(i), name: s.name, url: s.url_resolved} : null).filter(Boolean); }
+async function copyUrls(){
+  const list = memList();
+  if (!list.length){ toast("Ainda não tem memórias guardadas"); return; }
+  const text = list.map(x => `${x.label} · ${x.name}\n${x.url}`).join("\n\n");
+  try{ await navigator.clipboard.writeText(text); toast(`${list.length} endereços copiados`); }
+  catch(e){ toast("Não foi possível copiar. Use o .m3u."); }
+}
+function downloadM3u(){
+  const list = memList();
+  if (!list.length){ toast("Ainda não tem memórias guardadas"); return; }
+  const text = "#EXTM3U\n" + list.map(x => `#EXTINF:-1,${x.label} ${x.name}\n${x.url}`).join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"audio/x-mpegurl"}));
+  a.download = "minhas-radios.m3u";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Lista .m3u descarregada");
+}
 function exportBackup(){
   const data = {app:"minha-radio", version:2, saved:new Date().toISOString(), slots, recent, songs, country, bank, volume:audio.volume};
   const blob = new Blob([JSON.stringify(data)], {type:"application/json"});
@@ -1738,7 +1763,9 @@ $("#libMore").onclick = e => {
   const r = $("#libMore").getBoundingClientRect();
   showPlainMenu("Cópia de segurança", [
     ["down", "Exportar memórias e histórico", exportBackup],
-    ["up", "Importar de um arquivo…", () => $("#importFile").click()]
+    ["up", "Importar de um arquivo…", () => $("#importFile").click()],
+    ["copy", "Copiar endereços (para o CarPlay)", copyUrls],
+    ["down", "Descarregar lista .m3u", downloadM3u]
   ], r.left, r.bottom + 6);
 };
 
