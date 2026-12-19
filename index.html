@@ -26,7 +26,9 @@
     transition:--hue 1s ease;
   }
   *{box-sizing:border-box}
-  html,body{height:100%; margin:0}
+  html,body{height:100%; margin:0; overflow-x:hidden; max-width:100vw}
+  .app > *{min-width:0}
+  .tabs .tab{min-width:0}
   body{background:var(--black); color:var(--txt); font:14px/1.45 var(--font); -webkit-font-smoothing:antialiased; overflow:hidden; font-feature-settings:"tnum"}
   button,input{font:inherit; color:inherit}
   button{cursor:pointer; background:none; border:0; padding:0}
@@ -188,7 +190,7 @@
   .tags button:hover{background:#2D323A}
 
   /* ================= barra do leitor ================= */
-  .player{grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr); align-items:center; gap:16px; padding:0 8px}
+  .player{grid-column:1 / -1; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr); align-items:center; gap:16px; padding:0 8px}
   .pl-now{display:flex; align-items:center; gap:12px; min-width:0}
   .pl-now .art{width:56px; height:56px; border-radius:5px; --s:56px; flex:none}
   .pl-now .tx{min-width:0}
@@ -389,7 +391,7 @@
 
   @media (max-width:860px){
     body{overflow:hidden}
-    .app,.app.np-off,.app:not(.np-off){grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto auto; padding:0; gap:0; height:100vh; height:100dvh}
+    .app,.app.np-off,.app:not(.np-off){grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; padding:0; gap:0; height:100vh; height:100dvh}
     .side{display:none}
     .panel{border-radius:0}
     .main{grid-row:1}
@@ -438,7 +440,7 @@
     .sg{grid-template-columns:44px minmax(0,1fr) auto; padding:6px 4px} .sg .st{display:none} .sg a{opacity:1}
 
     /* mini leitor por cima das abas */
-    .player{grid-row:2; display:flex; align-items:center; gap:10px; margin:0 8px 4px; padding:7px 8px; border-radius:10px; cursor:pointer;
+    .player{grid-row:2; min-width:0; overflow:hidden; display:flex; align-items:center; gap:10px; margin:0 8px 4px; padding:7px 8px; border-radius:10px; cursor:pointer;
       background:hsl(var(--hue) 32% 20%); transition:background 1s}
     .pl-now{flex:1; gap:10px}
     .pl-now .art{width:42px; height:42px; --s:42px}

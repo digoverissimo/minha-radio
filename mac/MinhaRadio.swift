@@ -18,7 +18,7 @@ struct RadioState {
     var slots: [(label: String, name: String, index: Int)] = []
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate,
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate, NSPopoverDelegate,
                          WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
     var statusItem: NSStatusItem!
     var popover: NSPopover!
@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     var bigWindow: NSWindow?
     var state = RadioState()
     var hotKeyRefs: [EventHotKeyRef?] = []
+    var pendingTitle = false
     var showTitleInBar: Bool {
         get { UserDefaults.standard.object(forKey: "mostrarMusicaNaBarra") as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: "mostrarMusicaNaBarra") }
@@ -54,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         popover.contentSize = NSSize(width: 400, height: 680)
         popover.behavior = .transient
         popover.animates = true
+        popover.delegate = self
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
@@ -63,6 +65,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
         updateStatusIcon()
         registerHotKeys()
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        if pendingTitle { pendingTitle = false; updateStatusIcon() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -77,10 +83,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Minha Rádio")
         image?.isTemplate = true
         button.image = image
-        // nome da música (ou da rádio) ao lado do ícone, como no Spotify
+        // nome da música (ou da rádio) ao lado do ícone, como no Spotify.
+        // Com a janelinha aberta não muda a largura do ícone, senão a janelinha salta de sítio.
+        if popover != nil && popover.isShown { pendingTitle = true; return }
         let text = state.song.isEmpty ? state.name : state.song
         if showTitleInBar && state.on && !text.isEmpty {
-            let short = text.count > 32 ? String(text.prefix(31)) + "…" : text
+            let short = text.count > 26 ? String(text.prefix(25)) + "…" : text
             button.imagePosition = .imageLeft
             button.attributedTitle = NSAttributedString(string: " " + short, attributes: [
                 .font: NSFont.menuBarFont(ofSize: 0),
