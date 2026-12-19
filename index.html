@@ -452,7 +452,7 @@
     #save{width:40px; height:40px}
 
     /* abas de baixo */
-    .tabs{grid-row:3; display:grid; grid-template-columns:repeat(4,1fr); padding:4px 4px calc(4px + env(safe-area-inset-bottom)); background:var(--black)}
+    .tabs{grid-row:3; display:grid; grid-template-columns:repeat(5,1fr); padding:4px 4px calc(4px + env(safe-area-inset-bottom)); background:var(--black)}
     .tab{display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0; font-size:11px; font-weight:500; color:var(--mut)}
     .tab svg{width:24px; height:24px}
     .tab[aria-current="true"]{color:var(--txt)}
@@ -492,6 +492,58 @@
     .modal-box{width:100%; border-radius:16px 16px 0 0; padding-bottom:calc(22px + env(safe-area-inset-bottom))}
     .cc-box{width:100%; max-height:84vh}
   }
+  /* ================= modo carro ================= */
+  .car{position:fixed; inset:0; z-index:90; display:flex; flex-direction:column; gap:14px; color:#fff; overflow:hidden;
+    padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    background:radial-gradient(120% 70% at 50% 0%, hsl(var(--hue) 55% 24%), #050608 70%); transition:background 1s;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
+  .car[hidden]{display:none}
+  .car-top{display:flex; align-items:center; gap:12px}
+  .car-clock{font-size:30px; font-weight:700; letter-spacing:-.5px; font-variant-numeric:tabular-nums}
+  .car-where{flex:1; min-width:0; font-size:15px; color:rgba(255,255,255,.75); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .car-where b{color:#fff; font-weight:600}
+  .car-x{height:46px; padding:0 18px; border-radius:999px; background:rgba(255,255,255,.12); font-weight:600; font-size:15px; flex:none}
+  .car-now{display:flex; align-items:center; gap:16px; min-height:0}
+  .car-now .art{width:96px; height:96px; --s:96px; border-radius:14px; flex:none; box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .car-now .art .mono{font-size:34px}
+  .car-name{font-size:28px; font-weight:800; letter-spacing:-.6px; line-height:1.1; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+  .car-song{margin-top:6px; font-size:19px; font-weight:600; color:var(--acc); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .car-state{margin-top:4px; font-size:14px; color:rgba(255,255,255,.6)}
+  .car-ctrl{display:flex; align-items:center; justify-content:center; gap:22px}
+  .car-ctrl button{display:grid; place-items:center; border-radius:50%}
+  .car-ctrl .sm{width:84px; height:84px; background:rgba(255,255,255,.12)}
+  .car-ctrl .sm svg{width:38px; height:38px}
+  .car-ctrl .bg{width:112px; height:112px; background:#fff; color:#000}
+  .car-ctrl .bg svg{width:50px; height:50px}
+  .car-ctrl button:active{transform:scale(.94)}
+  .car-banks{display:flex; gap:10px; align-items:center}
+  .car-banks button{flex:1; height:48px; border-radius:12px; background:rgba(255,255,255,.1); font-size:20px; font-weight:700}
+  .car-banks button[aria-pressed="true"]{background:#fff; color:#000}
+  .car-grid{flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,1fr); gap:10px}
+  .car-tile{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:0;
+    border-radius:18px; background:rgba(255,255,255,.07); padding:8px 6px; overflow:hidden}
+  .car-tile .art{width:auto; height:100%; max-height:min(100%, 15vh); max-width:100%; aspect-ratio:1; flex:1 1 0; min-height:0; border-radius:12px; --s:90px}
+  .car-tile .art .mono{font-size:26px}
+  .car-tile .nm{width:100%; font-size:13px; font-weight:600; line-height:1.2; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:none}
+  .car-tile .lb{position:absolute; top:6px; left:8px; font-size:12px; font-weight:700; color:rgba(255,255,255,.5)}
+  .car-tile.live{background:hsl(var(--hue) 60% 40% / .55); box-shadow:inset 0 0 0 3px var(--acc)}
+  .car-tile.empty{background:transparent; border:2px dashed rgba(255,255,255,.12); color:rgba(255,255,255,.35); font-size:14px}
+  .car-tile:active{transform:scale(.96)}
+  .car-opts{display:flex; gap:10px}
+  .car-opts button{flex:1; height:50px; border-radius:14px; background:rgba(255,255,255,.08); font-size:15px; font-weight:600; color:rgba(255,255,255,.8); display:flex; align-items:center; justify-content:center; gap:8px}
+  .car-opts button[aria-pressed="true"]{background:hsl(var(--hue) 60% 45% / .6); color:#fff}
+  .car-opts svg{width:20px; height:20px}
+  .car-msg{font-size:13px; color:#f3b27a; text-align:center}
+  @media (orientation:landscape) and (max-height:600px){
+    .car{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); grid-template-rows:auto auto 1fr auto; column-gap:18px}
+    .car-top{grid-column:1 / -1}
+    .car-now{grid-column:1} .car-ctrl{grid-column:1; grid-row:3; align-self:center} .car-opts{grid-column:1; grid-row:4}
+    .car-banks{grid-column:2; grid-row:2} .car-grid{grid-column:2; grid-row:3 / span 2}
+    .car-now .art{width:72px; height:72px} .car-name{font-size:22px} .car-song{font-size:16px}
+    .car-ctrl .sm{width:70px; height:70px} .car-ctrl .bg{width:92px; height:92px}
+  }
+  .tab.car-tab svg{width:24px; height:24px}
+
   /* ---------- janelinha do app de Mac (barra de menus) ---------- */
   @media (max-width:860px){
     html.in-mac-app .main{scrollbar-width:none}
@@ -525,7 +577,8 @@
     html.in-mac-app .card .nm{font-size:13px}
     html.in-mac-app .player{margin:0 8px 4px}
     html.in-mac-app .player #next{display:grid !important}
-    html.in-mac-app .tabs{padding:2px 4px 6px}
+    html.in-mac-app .tabs{padding:2px 4px 6px; grid-template-columns:repeat(4,1fr)}
+    html.in-mac-app .tab.car-tab{display:none}
     html.in-mac-app .tab{font-size:10px; padding:4px 0}
     html.in-mac-app .tab svg{width:20px; height:20px}
   }
@@ -543,6 +596,7 @@
       <button class="nav" id="navHome" aria-current="true"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg><span>Início</span></button>
       <button class="nav" id="navSearch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Procurar</span></button>
       <button class="nav" id="navSongs"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Músicas que tocaram</span></button>
+      <button class="nav" id="navCar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17v2M18 17v2M4 13l2-6a2 2 0 0 1 2-1.4h8a2 2 0 0 1 2 1.4l2 6v4H4z"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg><span>Modo carro</span></button>
     </div>
     <div class="panel lib">
       <div class="lib-head"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h2v18H4zM9 3h2v18H9zM14.2 3.6l1.9-.6 5.4 17.4-1.9.6z"/></svg><span>As minhas memórias</span><button class="lib-more" id="libMore" aria-label="Cópia de segurança" title="Cópia de segurança"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
@@ -642,10 +696,39 @@
     <button class="tab" data-t="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg>Início</button>
     <button class="tab" data-t="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Procurar</button>
     <button class="tab" data-t="memories"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h2v18H4zM9 3h2v18H9zM14.2 3.6l1.9-.6 5.4 17.4-1.9.6z"/></svg>Memórias</button>
+    <button class="tab car-tab" data-t="car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M6 17v2M18 17v2M4 13l2-6a2 2 0 0 1 2-1.4h8a2 2 0 0 1 2 1.4l2 6v4H4z"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg>Carro</button>
     <button class="tab" data-t="songs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Músicas</button>
   </nav>
 </div>
 
+<!-- ============ modo carro ============ -->
+<section class="car" id="car" hidden aria-label="Modo carro">
+  <div class="car-top">
+    <div class="car-clock" id="carClock">--:--</div>
+    <div class="car-where" id="carWhere"></div>
+    <button class="car-x" id="carExit">Sair</button>
+  </div>
+  <div class="car-now">
+    <div class="art" id="carArt"><span class="mono">♪</span></div>
+    <div style="min-width:0">
+      <div class="car-name" id="carName">Escolha uma memória</div>
+      <div class="car-song" id="carSong"></div>
+      <div class="car-state" id="carState">Toque numa rádio em baixo</div>
+    </div>
+  </div>
+  <div class="car-ctrl">
+    <button class="sm" id="carPrev" aria-label="Memória anterior"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="bg" id="carPlay" aria-label="Ligar ou desligar"><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+    <button class="sm" id="carNext" aria-label="Memória seguinte"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  </div>
+  <div class="car-banks" id="carBanks"></div>
+  <div class="car-grid" id="carGrid"></div>
+  <div class="car-opts">
+    <button id="carWhereBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Dizer a freguesia</button>
+    <button id="carVoiceBtn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg>Anunciar a rádio</button>
+  </div>
+  <div class="car-msg" id="carMsg" hidden></div>
+</section>
 <div class="menu" id="menu" role="menu" hidden></div>
 <div class="modal" id="ccModal" hidden>
   <div class="modal-box cc-box" role="dialog" aria-labelledby="ccTitle">
@@ -1232,7 +1315,7 @@ function step(d){
 }
 let state = "off";
 function setState(k, msg){
-  setTimeout(nativeSync, 0);
+  setTimeout(nativeSync, 0); setTimeout(() => carOn && renderCar(), 0);
   state = k;
   const on = k === "on" || k === "busy";
   document.body.classList.toggle("is-on", on);
@@ -1274,7 +1357,7 @@ audio.addEventListener("error", () => {
 });
 
 function refreshNow(){
-  setTimeout(nativeSync, 0);
+  setTimeout(nativeSync, 0); setTimeout(() => carOn && renderCar(), 0);
   const s = current;
   ["#play","#prev","#next","#shuffle","#plMore"].forEach(id => $(id).disabled = !s);
   syncSave();
@@ -1345,8 +1428,8 @@ function mediaMeta(){
     navigator.mediaSession.metadata = new MediaMetadata({title, artist, artwork: cover && lastSong ? [{src:cover, sizes:"600x600"}] : logoMemo[current.stationuuid] && !logoMemo[current.stationuuid].startsWith("-:") ? [{src:logoMemo[current.stationuuid]}] : [{src:"icon-512.png", sizes:"512x512"}]});
     navigator.mediaSession.setActionHandler("play", () => play(current));
     navigator.mediaSession.setActionHandler("pause", stop);
-    navigator.mediaSession.setActionHandler("nexttrack", () => step(1));
-    navigator.mediaSession.setActionHandler("previoustrack", () => step(-1));
+    navigator.mediaSession.setActionHandler("nexttrack", () => carOn ? carStep(1) : step(1));
+    navigator.mediaSession.setActionHandler("previoustrack", () => carOn ? carStep(-1) : step(-1));
   }catch(e){}
 }
 
@@ -1693,6 +1776,7 @@ $(".player").addEventListener("click", e => { if (isMobile() && !e.target.closes
 $("#tabs").addEventListener("click", e => {
   const t = e.target.closest(".tab"); if (!t) return;
   const v = t.dataset.t;
+  if (v === "car"){ openCar(); return; }
   history_ = [];
   if (v === "home"){ $("#q").value = ""; $("#clear").hidden = true; go({name:"home"}, false); }
   else if (v === "search"){ go({name:"search"}, false); $("#q").focus(); }
@@ -1784,6 +1868,162 @@ document.addEventListener("keydown", e => {
 });
 
 /* ======================= início ======================= */
+/* ======================= modo carro ======================= */
+// Ecrã de botões enormes para usar no carro. O som e o ecrã "A tocar" do CarPlay
+// vêm do iPhone; os botões do volante (seguinte/anterior) passam pelas memórias.
+let carOn = false, carWake = null, carClockT = null, carGridKey = "";
+let carOpts = store.get("radio.carOpts", {voice:true, where:false});
+const carMems = () => slots.filter(Boolean);
+function carSpeak(text){
+  if (!("speechSynthesis" in window) || !text) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = (speechSynthesis.getVoices() || []).find(x => x.lang === "pt-PT") || (speechSynthesis.getVoices() || []).find(x => /^pt/i.test(x.lang));
+    if (v){ u.voice = v; u.lang = v.lang; } else u.lang = "pt-PT";
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const spokenName = n => (n || "").replace(/\s*[-–|].*$/, "").replace(/\b(\d+)[.,](\d)\b/g, "$1 ponto $2").replace(/\bFM\b/g, "éfe éme").trim();
+function carPlaySlot(i){
+  const s = slots[i]; if (!s) return;
+  if (isLive(s)){ stop(); return; }
+  if (carOpts.voice) carSpeak(spokenName(s.name));
+  play(s, carMems());
+}
+function carStep(d){
+  const list = carMems(); if (!list.length) return;
+  let i = list.findIndex(s => same(s, current));
+  const s = list[(i < 0 ? 0 : i + d + list.length) % list.length];
+  if (carOpts.voice) carSpeak(spokenName(s.name));
+  play(s, list);
+}
+function renderCar(){
+  if (!carOn) return;
+  const s = current;
+  $("#carName").textContent = s ? s.name : "Escolha uma memória";
+  $("#carSong").textContent = lastSong || "";
+  $("#carState").textContent = !s ? "Toque numa rádio em baixo" : state === "on" ? "No ar" : state === "busy" ? "A sintonizar…" : "Desligado";
+  const artEl = $("#carArt");
+  if (artEl.dataset.id !== (s ? s.stationuuid : "")){
+    const tmp = document.createElement("div"); tmp.innerHTML = art(s, "", 96);
+    const n = tmp.firstChild; n.id = "carArt"; n.dataset.id = s ? s.stationuuid : ""; artEl.replaceWith(n); hydrate(n.parentNode);
+  }
+  const gk = [bank, ...slots.slice(bank*PER, bank*PER+PER).map(x => x ? x.stationuuid : "-"), powered && current ? current.stationuuid : ""].join(",");
+  $("#carVoiceBtn").setAttribute("aria-pressed", !!carOpts.voice);
+  $("#carWhereBtn").setAttribute("aria-pressed", !!carOpts.where);
+  if (gk === carGridKey) return;            // a grelha não mudou: não redesenha (evita piscar)
+  carGridKey = gk;
+  $("#carBanks").innerHTML = BANKS.map((L,bi) => `<button data-b="${bi}" aria-pressed="${bi === bank}">${L}</button>`).join("");
+  $("#carBanks").querySelectorAll("button").forEach(b => b.onclick = () => { setBank(+b.dataset.b); renderCar(); });
+  const grid = $("#carGrid");
+  grid.innerHTML = slots.slice(bank*PER, bank*PER+PER).map((x,k) => {
+    const i = bank*PER + k;
+    return x ? `<button class="car-tile ${isLive(x) ? "live" : ""}" data-i="${i}">${art(x,"",90)}<span class="nm">${esc(x.name)}</span></button>`
+             : `<div class="car-tile empty">${slotLabel(i)}</div>`;
+  }).join("");
+  hydrate(grid);
+  grid.querySelectorAll(".car-tile[data-i]").forEach(b => b.onclick = () => carPlaySlot(+b.dataset.i));
+  $("#carVoiceBtn").setAttribute("aria-pressed", !!carOpts.voice);
+  $("#carWhereBtn").setAttribute("aria-pressed", !!carOpts.where);
+}
+function carTick(){ $("#carClock").textContent = new Date().toLocaleTimeString("pt-PT", {hour:"2-digit", minute:"2-digit"}); }
+async function carKeepAwake(){
+  try{ if ("wakeLock" in navigator && !carWake){ carWake = await navigator.wakeLock.request("screen"); carWake.addEventListener?.("release", () => carWake = null); } }catch(e){}
+}
+function openCar(){
+  carOn = true; carGridKey = ""; store.set("radio.car", true);
+  $("#car").hidden = false; closeSheet(); closeMenu(); closePicker();
+  queue = carMems().length ? carMems() : queue;
+  carTick(); clearInterval(carClockT); carClockT = setInterval(carTick, 15000);
+  carKeepAwake(); renderCar();
+  if (carOpts.where) startWhere();
+  if (!carMems().length) carMsg("Ainda não tem memórias. Guarde rádios em Memórias para as ter aqui.");
+}
+function closeCar(){
+  carOn = false; store.set("radio.car", false);
+  $("#car").hidden = true; clearInterval(carClockT);
+  try{ carWake && carWake.release(); }catch(e){} carWake = null;
+  stopWhere();
+}
+function carMsg(t){ const m = $("#carMsg"); m.hidden = !t; m.textContent = t || ""; }
+$("#carExit").onclick = closeCar;
+$("#carPlay").onclick = () => { if (current) toggle(); else { const s = carMems()[0]; if (s){ if (carOpts.voice) carSpeak(spokenName(s.name)); play(s, carMems()); } } };
+$("#carPrev").onclick = () => carStep(-1);
+$("#carNext").onclick = () => carStep(1);
+$("#carVoiceBtn").onclick = () => { carOpts.voice = !carOpts.voice; store.set("radio.carOpts", carOpts); renderCar(); if (carOpts.voice) carSpeak("Anúncio da rádio ligado."); };
+$("#carWhereBtn").onclick = () => { carOpts.where = !carOpts.where; store.set("radio.carOpts", carOpts); renderCar(); carOpts.where ? startWhere(true) : stopWhere(true); };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && carOn){ carKeepAwake(); carTick(); if (carOpts.where) whereCheck(true); } });
+
+/* ---------- freguesia por voz (a mesma lógica do Onde Estou) ---------- */
+let whereWatch = null, whereTick = null, whereFix = null, whereQuery = null, whereCur = null, wherePrev = null, whereBusy = false;
+const W_MIN = 12000, W_MAX = 45000, W_MOVE = 120, W_FLAP = 60000;
+function wdist(a, b){
+  const R = 6371000, r = x => x*Math.PI/180;
+  const dLat = r(b.lat-a.lat), dLon = r(b.lon-a.lon);
+  const s = Math.sin(dLat/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+const shortFreg = n => (n || "").replace(/^Uni[aã]o d[ae]s [Ff]reguesias d[eoa]s?\s+/, "");
+async function whereLookup(lat, lon){
+  try{
+    const r = await fetch(`https://json.geoapi.pt/gps/${lat.toFixed(6)},${lon.toFixed(6)}`, {signal:AbortSignal.timeout(8000)});
+    if (r.ok){ const j = await r.json(); if (j && j.freguesia) return {freguesia:j.freguesia, concelho:j.concelho || "", pt:true}; }
+  }catch(e){}
+  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=pt&lat=${lat}&lon=${lon}`, {signal:AbortSignal.timeout(8000)});
+  if (!r.ok) throw new Error("mapa");
+  const a = (await r.json()).address || {};
+  const bairro = a.suburb || a.city_district || a.neighbourhood || a.quarter || a.village || a.hamlet || "";
+  const cidade = a.city || a.town || a.municipality || a.village || a.county || "";
+  return {freguesia: bairro || cidade, concelho: bairro ? cidade : "", pt:false};
+}
+function showWhere(info){
+  const el = $("#carWhere"); el.textContent = "";
+  if (!info) return;
+  const b = document.createElement("b"); b.textContent = shortFreg(info.freguesia);
+  el.append(b, info.concelho ? " · " + info.concelho : "");
+}
+async function whereCheck(force){
+  if (!carOn || !carOpts.where || whereBusy || !whereFix) return;
+  if (whereQuery && !force){
+    const el = Date.now() - whereQuery.t;
+    if (el < W_MIN) return;
+    if (wdist(whereQuery, whereFix) < W_MOVE && el < W_MAX) return;
+  }
+  whereBusy = true;
+  try{
+    const {lat, lon} = whereFix;
+    const info = await whereLookup(lat, lon);
+    whereQuery = {lat, lon, t:Date.now()};
+    showWhere(info); carMsg("");
+    const key = info.freguesia + "|" + info.concelho;
+    if (!whereCur){ whereCur = {...info, key}; carSpeak(info.pt ? `Está em ${shortFreg(info.freguesia)}, ${info.concelho}.` : `Está em ${info.freguesia}.`); return; }
+    if (key === whereCur.key) return;
+    const flapping = wherePrev && wherePrev.key === key && Date.now() - wherePrev.leftAt < W_FLAP;
+    const newConcelho = info.concelho && info.concelho !== whereCur.concelho;
+    wherePrev = {key:whereCur.key, leftAt:Date.now()}; whereCur = {...info, key};
+    if (flapping) return;
+    carSpeak(newConcelho ? (info.pt ? `Entrou no concelho de ${info.concelho}. ${shortFreg(info.freguesia)}.` : `Entrou em ${info.concelho || info.freguesia}.`) : `${shortFreg(info.freguesia)}.`);
+  }catch(e){}
+  finally{ whereBusy = false; }
+}
+function startWhere(announce){
+  if (!("geolocation" in navigator)){ carMsg("Este aparelho não tem GPS disponível."); return; }
+  stopWhere(); whereCur = null; wherePrev = null; whereQuery = null;
+  $("#carWhere").textContent = "A localizar…";
+  whereWatch = navigator.geolocation.watchPosition(
+    p => { whereFix = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; whereCheck(!whereQuery); },
+    e => { if (e.code === 1){ carMsg("A localização está bloqueada. No iPhone: Definições › Privacidade › Localização › Safari › Ao usar a app."); carOpts.where = false; store.set("radio.carOpts", carOpts); renderCar(); stopWhere(); } },
+    {enableHighAccuracy:true, maximumAge:3000, timeout:20000});
+  whereTick = setInterval(() => whereCheck(false), 5000);
+}
+function stopWhere(announce){
+  if (whereWatch !== null) navigator.geolocation.clearWatch(whereWatch);
+  whereWatch = null; clearInterval(whereTick); whereTick = null;
+  $("#carWhere").textContent = "";
+  if (announce) carSpeak("Freguesia desligada.");
+}
+
 /* ======================= app de Mac (barra de menus) ======================= */
 // O app de Mac controla o rádio por aqui e recebe o estado para o seu menu.
 window.minhaRadio = {
@@ -1810,7 +2050,9 @@ function nativeSync(){
 }
 if (nativeBridge) document.documentElement.classList.add("in-mac-app");
 
+$("#navCar").onclick = openCar;
 volUI(); renderLib(); refreshNow(); go({name:"home"}, false);
+if (!nativeBridge && (new URLSearchParams(location.search).has("carro") || store.get("radio.car", false))) openCar();
 setTimeout(refreshSaved, 1500);
 if (current) setState("off", "Carregue em ▶ para ouvir");
 </script>
