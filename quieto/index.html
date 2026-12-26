@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Quieto</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quieto">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png"><meta name="theme-color" content="#ffc83d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc83d,#2a1a10);--ink:light-dark(#2e1a0e,#ffe9c2);--card:light-dark(#fff3d1,#3b2618);--hot:light-dark(#c9341c,#ff7a55);--onhot:light-dark(#fff,#2a1a10);--fur:#7a4526;--fur2:#54301a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.on{color-scheme:dark;--bg:#0d0805;--card:#21150d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo 2",system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:14px 18px 40px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800}h2{font-size:22px;margin:30px 0 10px;line-height:1.1}
+p{margin:6px 0}button{font:inherit;font-weight:700;color:inherit;border:0;border-radius:14px;min-height:46px;padding:8px 16px;background:var(--card);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+
+<style>
+#dog{display:block;width:min(100%,300px);margin:0 auto -4px}
+#dog .ear{transform-box:fill-box;transform-origin:50% 0;transition:transform .15s}
+#dog .open{opacity:0}.bark #dog .open{opacity:1}.bark #dog .shut{opacity:0}
+.on #dog .l{transform:rotate(16deg)}.on #dog .r{transform:rotate(-16deg)}
+#st{font-size:30px;font-weight:800;line-height:1.1;text-align:center;margin:8px 0 2px}#sub{text-align:center;min-height:3em}
+#go{width:100%;min-height:64px;font-size:23px;background:var(--hot);color:var(--onhot)}
+#meter{position:relative;height:18px;border-radius:9px;background:var(--card);margin:14px 0 4px;overflow:hidden}
+#lvl{height:100%;width:0;background:var(--ink)}#thr{position:absolute;top:0;bottom:0;width:4px;background:var(--hot);left:60%}
+#warn{background:var(--hot);color:var(--onhot);border-radius:14px;padding:10px 14px;margin:12px 0}
+</style>
+<h1>Quieto</h1>
+<svg id="dog" viewBox="0 0 300 230" role="img" aria-label="Cachorro">
+<path d="M70 230q0-70 80-70t80 70z" fill="var(--fur)"/><path d="M118 230q2-50 32-50t32 50z" fill="#f3dcb6"/>
+<ellipse cx="150" cy="105" rx="74" ry="72" fill="var(--fur)"/><path d="M150 34q-20 40-8 78h16q12-38-8-78z" fill="#f3dcb6"/>
+<g class="open"><path d="M118 140q32 24 64 0 0 52-32 52t-32-52z" fill="#3a0f0a"/><path d="M132 172q18-14 36 0-6 18-18 18t-18-18z" fill="#f0705c"/></g>
+<ellipse cx="150" cy="130" rx="42" ry="27" fill="#f3dcb6"/><path d="M134 114q16-9 32 0 0 15-16 17-16-2-16-17z" fill="#22120a"/>
+<path class="shut" d="M150 130v9q-10 11-21 3m21-3q10 11 21 3" fill="none" stroke="#22120a" stroke-width="4" stroke-linecap="round"/>
+<g fill="#22120a"><circle cx="117" cy="91" r="9"/><circle cx="183" cy="91" r="9"/></g><g fill="#fff"><circle cx="120" cy="88" r="3"/><circle cx="186" cy="88" r="3"/></g>
+<path class="ear l" d="M96 48q-42-4-50 40-4 42 18 46 22-8 24-44z" fill="var(--fur2)"/><path class="ear r" d="M204 48q42-4 50 40 4 42-18 46-22-8-24-44z" fill="var(--fur2)"/>
+<path d="M102 172q48 24 96 0v13q-48 24-96 0z" fill="var(--hot)"/><circle cx="150" cy="200" r="10" fill="#ffd45e"/></svg>
+<div id="st" role="status">Pronto para vigiar</div>
+<p id="sub">Deixe este aparelho perto do cachorro, na tomada e com o volume alto.</p>
+<div id="meter" aria-hidden="true"><div id="lvl"></div><div id="thr"></div></div>
+<p style="font-size:14px;margin:0 0 12px">Som ambiente. A marca vermelha é o ponto em que conta como latido.</p>
+<button id="go">Começar a vigiar</button>
+<div id="warn" role="alert" hidden></div>
+
+<style>
+#nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#nums div{background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.2}#nums b{display:block;font-size:32px;line-height:1.1}
+#log{list-style:none;margin:12px 0;padding:0;max-height:260px;overflow:auto}#log li{display:flex;gap:12px;padding:5px 0}#log time{font-weight:700;flex:none}
+</style>
+<h2>O que aconteceu</h2>
+<div id="nums"><div><b id="nB">0</b>latidos e choros</div><div><b id="nS">0</b>sons tocados</div><div><b id="nQ">–</b>pararam em 30 s</div></div>
+<ul id="log"></ul><button id="clr">Limpar registro</button>
+
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.seg button{flex:1 1 auto}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label{display:flex;justify-content:space-between;font-weight:700}input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
+.chk{align-items:center;min-height:46px}.chk input{width:26px;height:26px;accent-color:var(--hot)}
+</style>
+<h2>Som de resposta</h2>
+<div class="seg" data-k="snd"><button data-v="tone">Agudo</button><button data-v="hiss">Chiado</button><button data-v="voice">Minha voz</button></div>
+<div id="fz"><label for="freq">Frequência <span id="freqV"></span></label><input id="freq" type="range" min="6000" max="17000" step="500"></div>
+<div id="vz" hidden><p id="vs">Grave até 4 segundos, com o tom que ele obedece.</p><button id="rec">Gravar minha voz</button></div>
+<label for="vol">Volume <span id="volV"></span></label><input id="vol" type="range" min="10" max="100" step="5">
+<button id="test">Testar som</button>
+
+<h2>Quando reagir</h2>
+<label for="sens">Sensibilidade <span id="sensV"></span></label><input id="sens" type="range" min="1" max="10">
+<b>Tocar depois de</b><div class="seg" data-k="need"><button data-v="1">1 latido</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
+<b>Começar</b><div class="seg" data-k="delay"><button data-v="0">Já</button><button data-v="1">Em 1 min</button><button data-v="3">Em 3 min</button></div>
+<label class="chk" for="whine">Reagir também ao choro <input id="whine" type="checkbox"></label>
+<p>Se ele não parar depois de 3 sons seguidos, o app faz uma pausa de 2 minutos antes de tentar de novo.</p>
+
+<h2>Antes de sair</h2>
+<p>1. No iPhone, abra no Safari e use Compartilhar, Adicionar à Tela de Início.<br>2. Em Ajustes, Tela e Brilho, ponha Bloqueio Automático em Nunca.<br>3. Mantenha esta página aberta na tela: com a tela bloqueada, o microfone para.<br>4. Ative o Não Perturbe e ligue o carregador.</p>
+</main>
+<script>{
+const $=i=>document.getElementById(i),root=document.documentElement;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const S={snd:'tone',freq:12000,vol:70,sens:5,need:2,delay:1,whine:true,...load('quieto.set',{})};
+let log=load('quieto.log',{b:0,s:0,ok:0,done:0,ev:[]}),voice=load('quieto.voice',null);
+let ctx,stream,an,buf,timer,lock,on=false,startAt=0,muteUntil=0,hits=[],tries=0,pauseUntil=0,checks=[],lastBark=0,floor=-60,ev=null,valley=-200,away=0,lastTick=0,vbuf=null;
+
+function render(){
+ for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.setAttribute('aria-pressed',String(S[g.dataset.k])===b.dataset.v);
+ for(const k of['freq','vol','sens'])$(k).value=S[k];$('whine').checked=S.whine;
+ $('freqV').textContent=(S.freq/1000).toLocaleString('pt-BR')+' kHz';$('volV').textContent=S.vol+'%';$('sensV').textContent=S.sens+' de 10';
+ $('fz').hidden=S.snd!=='tone';$('vz').hidden=S.snd!=='voice';$('thr').style.left=pos(floor+margin())+'%';
+}
+function renderLog(){
+ $('nB').textContent=log.b;$('nS').textContent=log.s;$('nQ').textContent=log.done?Math.round(100*log.ok/log.done)+'%':'–';
+ $('log').replaceChildren(...log.ev.slice(-80).reverse().map(([t,x])=>{const l=document.createElement('li'),h=document.createElement('time');h.textContent=new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});l.append(h,x);return l}));
+}
+const note=x=>{log.ev.push([Date.now(),x]);log.ev=log.ev.slice(-300);save('quieto.log',log);renderLog()};
+const say=(a,b)=>{if($('st').textContent!==a)$('st').textContent=a;if($('sub').textContent!==b)$('sub').textContent=b};
+const warn=x=>{$('warn').hidden=!x;$('warn').textContent=x||''};
+const margin=()=>34-S.sens*2.4,pos=d=>Math.max(0,Math.min(100,(d+90)/80*100));
+
+async function audio(){
+ ctx??=new(window.AudioContext||webkitAudioContext)();
+ if(ctx.state!=='running')await ctx.resume();
+}
+async function mic(){
+ if(!navigator.mediaDevices?.getUserMedia)throw{name:'NotAllowedError'};
+ try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch{}
+ return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+}
+const micErr=e=>warn(e?.name==='NotFoundError'?'Não encontrei microfone neste aparelho.':'O microfone não foi liberado. Permita o microfone para este site nos ajustes do navegador e toque de novo no botão.');
+
+async function voiceBuf(){if(!voice)return null;if(vbuf)return vbuf;const r=Uint8Array.from(atob(voice.split(',')[1]),c=>c.charCodeAt(0));return vbuf=await ctx.decodeAudioData(r.buffer)}
+async function play(){
+ const v=S.snd==='voice'?await voiceBuf().catch(()=>null):null;
+ const t=ctx.currentTime+.03,out=ctx.createGain();out.gain.value=(S.vol/100)**1.5;out.connect(ctx.destination);let d=1;
+ if(v){const s=ctx.createBufferSource();s.buffer=v;s.connect(out);s.start(t);d=v.duration}
+ else if(S.snd==='hiss'){
+  const b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  for(const o of[0,.45]){const s=ctx.createBufferSource(),h=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=b;h.type='highpass';h.frequency.value=3500;pulse(g,t+o,.35,.8);s.connect(h).connect(g).connect(out);s.start(t+o,0,.4)}d=.85;
+ }else{
+  const f=Math.min(S.freq,ctx.sampleRate/2*.85);
+  for(let i=0;i<4;i++){const o=ctx.createOscillator(),g=ctx.createGain(),a=t+i*.25;o.frequency.setValueAtTime(f*.9,a);o.frequency.linearRampToValueAtTime(f*1.1,a+.2);pulse(g,a,.2,.9);o.connect(g).connect(out);o.start(a);o.stop(a+.22)}d=1;
+ }
+ muteUntil=performance.now()+d*1000+500;ev=null;return d;
+}
+function pulse(g,t,d,v){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+d-.03);g.gain.linearRampToValueAtTime(0,t+d)}
+
+async function start(){
+ warn('');$('go').disabled=true;
+ try{await audio();stream=await mic()}catch(e){$('go').disabled=false;micErr(e);return}
+ await audio();$('go').disabled=false;
+ const src=ctx.createMediaStreamSource(stream),z=ctx.createGain();z.gain.value=0;
+ an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;an.minDecibels=-120;src.connect(an).connect(z).connect(ctx.destination);buf=new Float32Array(an.frequencyBinCount);
+ stream.getAudioTracks()[0].onended=()=>{if(on){stop();note('O microfone foi interrompido');warn('O microfone foi interrompido. Toque para voltar a vigiar.')}};
+ on=true;hits=[];tries=0;pauseUntil=0;checks=[];lastBark=0;ev=null;valley=-200;floor=null;startAt=performance.now()+S.delay*60000;lastTick=performance.now();
+ root.classList.add('on');$('go').textContent='Parar';note('Começou a vigiar'+(S.delay?` (ativo em ${S.delay} min)`:''));
+ clearInterval(timer);timer=setInterval(tick,25);wake();
+}
+function stop(){
+ on=false;clearInterval(timer);const s=stream;stream=null;s?.getTracks().forEach(t=>{t.onended=null;t.stop()});lock?.release?.().catch(()=>{});lock=null;
+ root.classList.remove('on','bark');$('go').textContent='Começar a vigiar';$('lvl').style.width=0;say('Pronto para vigiar','Veja abaixo o que aconteceu.');
+}
+async function wake(){
+ try{lock=await navigator.wakeLock.request('screen')}
+ catch{if(on)warn('Não consegui manter a tela acesa sozinho. Ponha o Bloqueio Automático em Nunca antes de sair, senão ele para de ouvir.')}
+}
+document.addEventListener('visibilitychange',()=>{if(!on)return;if(document.hidden)away=Date.now();else{ctx.resume();wake();if(away&&Date.now()-away>3000)note(`Página ficou fora da tela por ${Math.round((Date.now()-away)/1000)} s; pode não ter ouvido`);away=0}});
+
+function measure(){
+ an.getFloatFrequencyData(buf);const hz=ctx.sampleRate/an.fftSize;let mid=0,all=0,pk=0,ls=0,n=0;
+ for(let i=2;i<buf.length&&i*hz<9000;i++){const p=10**(Math.max(buf[i],-140)/10),f=i*hz;all+=p;if(f>=350&&f<=3200){mid+=p;ls+=Math.log(p);n++;if(p>pk)pk=p}}
+ return{db:10*Math.log10(mid+1e-14),ratio:mid/(all+1e-14),flat:Math.exp(ls/n)/(mid/n+1e-20)};
+}
+function tick(){
+ const now=performance.now();if(ctx.state!=='running'){ctx.resume().catch(()=>{});say('Sem som','O microfone está suspenso. Toque na tela.');return}
+ if(now-lastTick>3000&&!document.hidden)note('Houve uma falha curta na escuta');lastTick=now;
+ const m=measure();if(m.db<-135)return;
+ floor??=m.db;$('lvl').style.width=pos(m.db)+'%';$('thr').style.left=pos(floor+margin())+'%';
+ for(const c of checks.filter(c=>now>c+30000)){log.done++;if(lastBark<c+2000)log.ok++;save('quieto.log',log);renderLog()}
+ checks=checks.filter(c=>now<=c+30000);
+ if(now>muteUntil)detect(m,now);
+ root.classList.toggle('bark',now-lastBark<350&&lastBark>0);
+ if(tries&&now-lastBark>60000)tries=0;
+ if(now<startAt)say('Pode sair',`Começo a reagir em ${Math.ceil((startAt-now)/1000)} s.`);
+ else if(now<pauseUntil)say('Em pausa',`Ele não parou com 3 sons. Volto a tentar em ${Math.ceil((pauseUntil-now)/1000)} s.`);
+ else if(now<muteUntil)say('Tocando o som','');
+ else if(now-lastBark<1500&&lastBark)say('Latido!',`${hits.length} de ${S.need} para tocar o som.`);
+ else say('Ouvindo',lastBark?`Último latido há ${ago(now-lastBark)}.`:'Nenhum latido até agora.');
+}
+const ago=x=>x<60000?Math.round(x/1000)+' s':Math.round(x/60000)+' min';
+function detect(m,now){
+ const lim=Math.max(floor+margin(),-78);
+ if(!ev){
+  valley=Math.min(valley+.3,m.db);
+  floor+=(m.db-floor)*(m.db<floor?.08:.004);
+  if(m.db>lim&&m.db>valley+7)ev={t:now,pk:m.db,pt:now,r:0,fl:0,n:0,w:now};
+ }
+ if(ev){
+  if(m.db>ev.pk){ev.pk=m.db;ev.pt=now}ev.n++;ev.r+=m.ratio;ev.fl+=m.flat;
+  floor+=(m.db-floor)*.0006;
+  const d=now-ev.t,over=m.db<lim-4||m.db<ev.pk-12;
+  if(over){const good=ev.r/ev.n>.45&&d>=45&&d<=750&&ev.pt-ev.t<220;ev=null;valley=m.db;if(good)hit('Latido',now)}
+  else if(d>900&&now-ev.w>900){ev.w=now;const tonal=ev.fl/ev.n<.22&&ev.r/ev.n>.5;ev.r=ev.fl=ev.n=0;if(tonal&&S.whine&&d<20000)hit('Choro',now);if(!tonal||d>=20000)floor+=(m.db-floor)*.3}
+ }
+}
+async function hit(kind,now){
+ lastBark=now;if(now<startAt)return;
+ log.b++;hits=hits.filter(t=>now-t<8000);hits.push(now);save('quieto.log',log);renderLog();
+ if(hits.length<S.need||now<pauseUntil)return;
+ const n=hits.length;hits=[];muteUntil=now+1500;tries++;log.s++;checks.push(now);
+ note(`${kind}: ${n===1?'1 vez':n+' vezes'}, som tocado`);await play();
+ if(tries>=3){tries=0;pauseUntil=performance.now()+120000;note('Não parou com 3 sons, pausa de 2 min')}
+}
+$('go').onclick=()=>{if(on){note('Parou de vigiar');stop()}else start()};
+$('test').onclick=async()=>{await audio();play()};
+$('clr').onclick=()=>{log={b:0,s:0,ok:0,done:0,ev:[]};checks=[];save('quieto.log',log);renderLog()};
+for(const g of document.querySelectorAll('.seg'))g.onclick=e=>{const v=e.target.dataset?.v;if(!v)return;S[g.dataset.k]=g.dataset.k==='snd'?v:+v;save('quieto.set',S);render()};
+for(const k of['freq','vol','sens'])$(k).oninput=()=>{S[k]=+$(k).value;save('quieto.set',S);render()};
+$('whine').onchange=()=>{S.whine=$('whine').checked;save('quieto.set',S)};
+let mr=null;
+$('rec').onclick=async()=>{
+ if(mr){mr.stop();return}if(on)stop();let s;warn('');
+ try{await audio();s=await mic()}catch(e){micErr(e);return}
+ const ch=[];mr=new MediaRecorder(s);const cut=setTimeout(()=>mr?.stop(),4000);
+ mr.ondataavailable=e=>ch.push(e.data);
+ mr.onstop=()=>{clearTimeout(cut);s.getTracks().forEach(t=>t.stop());const b=new Blob(ch,{type:mr.mimeType});mr=null;$('rec').textContent='Gravar de novo';
+  const r=new FileReader();r.onload=()=>{voice=r.result;vbuf=null;save('quieto.voice',voice);$('vs').textContent='Voz gravada. Toque em Testar som para ouvir.'};r.readAsDataURL(b)};
+ mr.start();$('rec').textContent='Gravando, toque para terminar';
+};
+if(voice){$('vs').textContent='Voz gravada neste aparelho.';$('rec').textContent='Gravar de novo'}else if(S.snd==='voice')$('vs').textContent='Sem gravação, toca o som agudo.';
+floor=-60;render();renderLog();
+}</script></body></html>
