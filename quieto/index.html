@@ -72,7 +72,7 @@ label{display:flex;justify-content:space-between;font-weight:700}input[type=rang
 <b>Tocar depois de</b><div class="seg" data-k="need"><button data-v="1">1 latido</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
 <b>Começar</b><div class="seg" data-k="delay"><button data-v="0">Já</button><button data-v="1">Em 1 min</button><button data-v="3">Em 3 min</button></div>
 <label class="chk" for="whine">Reagir também ao choro <input id="whine" type="checkbox"></label>
-<p>Se ele não parar depois de 3 sons seguidos, o app faz uma pausa de 2 minutos antes de tentar de novo.</p>
+<p>Depois de cada som, o app espera 10 segundos para ele se acalmar. Se não parar com 3 sons, o app faz uma pausa de 2 minutos antes de tentar de novo.</p>
 
 <h2>Antes de sair</h2>
 <p>1. No iPhone, abra no Safari e use Compartilhar, Adicionar à Tela de Início.<br>2. Em Ajustes, Tela e Brilho, ponha Bloqueio Automático em Nunca.<br>3. Mantenha esta página aberta na tela: com a tela bloqueada, o microfone para.<br>4. Ative o Não Perturbe e ligue o carregador.</p>
@@ -82,7 +82,7 @@ const $=i=>document.getElementById(i),root=document.documentElement;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const S={snd:'tone',freq:12000,vol:70,sens:5,need:2,delay:1,whine:true,...load('quieto.set',{})};
 let log=load('quieto.log',{b:0,s:0,ok:0,done:0,ev:[]}),voice=load('quieto.voice',null);
-let ctx,stream,an,buf,timer,lock,on=false,startAt=0,muteUntil=0,hits=[],tries=0,pauseUntil=0,checks=[],lastBark=0,floor=-60,ev=null,valley=-200,away=0,lastTick=0,vbuf=null;
+let cool=0,ctx,stream,an,buf,timer,lock,on=false,startAt=0,muteUntil=0,hits=[],tries=0,pauseUntil=0,checks=[],lastBark=0,floor=-60,ev=null,valley=-200,away=0,lastTick=0,vbuf=null;
 
 function render(){
  for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.setAttribute('aria-pressed',String(S[g.dataset.k])===b.dataset.v);
@@ -133,7 +133,7 @@ async function start(){
  const src=ctx.createMediaStreamSource(stream),z=ctx.createGain();z.gain.value=0;
  an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;an.minDecibels=-120;src.connect(an).connect(z).connect(ctx.destination);buf=new Float32Array(an.frequencyBinCount);
  stream.getAudioTracks()[0].onended=()=>{if(on){stop();note('O microfone foi interrompido');warn('O microfone foi interrompido. Toque para voltar a vigiar.')}};
- on=true;hits=[];tries=0;pauseUntil=0;checks=[];lastBark=0;ev=null;valley=-200;floor=null;startAt=performance.now()+S.delay*60000;lastTick=performance.now();
+ on=true;hits=[];tries=0;pauseUntil=0;cool=0;checks=[];lastBark=0;ev=null;valley=-200;floor=null;startAt=performance.now()+S.delay*60000;lastTick=performance.now();
  root.classList.add('on');$('go').textContent='Parar';note('Começou a vigiar'+(S.delay?` (ativo em ${S.delay} min)`:''));
  clearInterval(timer);timer=setInterval(tick,25);wake();
 }
@@ -165,7 +165,7 @@ function tick(){
  if(now<startAt)say('Pode sair',`Começo a reagir em ${Math.ceil((startAt-now)/1000)} s.`);
  else if(now<pauseUntil)say('Em pausa',`Ele não parou com 3 sons. Volto a tentar em ${Math.ceil((pauseUntil-now)/1000)} s.`);
  else if(now<muteUntil)say('Tocando o som','');
- else if(now-lastBark<1500&&lastBark)say('Latido!',`${hits.length} de ${S.need} para tocar o som.`);
+ else if(now-lastBark<1500&&lastBark)say('Latido!',now<cool?'Som já tocado. Dando 10 s para ele parar.':`${Math.min(hits.length,S.need)} de ${S.need} para tocar o som.`);
  else say('Ouvindo',lastBark?`Último latido há ${ago(now-lastBark)}.`:'Nenhum latido até agora.');
 }
 const ago=x=>x<60000?Math.round(x/1000)+' s':Math.round(x/60000)+' min';
@@ -187,8 +187,8 @@ function detect(m,now){
 async function hit(kind,now){
  lastBark=now;if(now<startAt)return;
  log.b++;hits=hits.filter(t=>now-t<8000);hits.push(now);save('quieto.log',log);renderLog();
- if(hits.length<S.need||now<pauseUntil)return;
- const n=hits.length;hits=[];muteUntil=now+1500;tries++;log.s++;checks.push(now);
+ if(hits.length<S.need||now<pauseUntil||now<cool)return;
+ const n=hits.length;hits=[];muteUntil=now+1500;cool=now+10000;tries++;log.s++;checks.push(now);
  note(`${kind}: ${n===1?'1 vez':n+' vezes'}, som tocado`);await play();
  if(tries>=3){tries=0;pauseUntil=performance.now()+120000;note('Não parou com 3 sons, pausa de 2 min')}
 }
