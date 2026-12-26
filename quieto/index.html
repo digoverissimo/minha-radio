@@ -65,7 +65,7 @@ label{display:flex;justify-content:space-between;font-weight:700}input[type=rang
 <div id="fz"><label for="freq">Frequência <span id="freqV"></span></label><input id="freq" type="range" min="6000" max="17000" step="500"></div>
 <div id="vz" hidden><p id="vs">Grave até 4 segundos, com o tom que ele obedece.</p><button id="rec">Gravar minha voz</button></div>
 <label for="vol">Volume <span id="volV"></span></label><input id="vol" type="range" min="10" max="100" step="5">
-<button id="test">Testar som</button>
+<button id="test">Testar som</button><p id="tm" role="status"></p>
 
 <h2>Quando reagir</h2>
 <label for="sens">Sensibilidade <span id="sensV"></span></label><input id="sens" type="range" min="1" max="10">
@@ -76,6 +76,7 @@ label{display:flex;justify-content:space-between;font-weight:700}input[type=rang
 
 <h2>Antes de sair</h2>
 <p>1. No iPhone, abra no Safari e use Compartilhar, Adicionar à Tela de Início.<br>2. Em Ajustes, Tela e Brilho, ponha Bloqueio Automático em Nunca.<br>3. Mantenha esta página aberta na tela: com a tela bloqueada, o microfone para.<br>4. Ative o Não Perturbe e ligue o carregador.</p>
+<p style="font-size:14px">Versão 4</p>
 </main>
 <script>{
 const $=i=>document.getElementById(i),root=document.documentElement;
@@ -100,12 +101,17 @@ const warn=x=>{$('warn').hidden=!x;$('warn').textContent=x||''};
 const margin=()=>34-S.sens*2.4,pos=d=>Math.max(0,Math.min(100,(d+90)/80*100));
 
 async function audio(){
+ const go=()=>Promise.race([ctx.resume().catch(()=>{}),new Promise(r=>setTimeout(r,700))]);
  ctx??=new(window.AudioContext||webkitAudioContext)();
- if(ctx.state!=='running')await ctx.resume();
+ if(ctx.state!=='running')await go();
+ // o iOS às vezes deixa o contexto preso depois de uma chamada ou de trocar de app: cria outro
+ if(ctx.state!=='running'&&!on){ctx.close().catch(()=>{});ctx=new(window.AudioContext||webkitAudioContext)();await go()}
 }
+// 'playback' faz o iPhone tocar mesmo com o modo silencioso ligado
+const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};
 async function mic(){
  if(!navigator.mediaDevices?.getUserMedia)throw{name:'NotAllowedError'};
- try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch{}
+ session('play-and-record');
  return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
 }
 const micErr=e=>warn(e?.name==='NotFoundError'?'Não encontrei microfone neste aparelho.':'O microfone não foi liberado. Permita o microfone para este site nos ajustes do navegador e toque de novo no botão.');
@@ -193,7 +199,15 @@ async function hit(kind,now){
  if(tries>=3){tries=0;pauseUntil=performance.now()+120000;note('Não parou com 3 sons, pausa de 2 min')}
 }
 $('go').onclick=()=>{if(on){note('Parou de vigiar');stop()}else start()};
-$('test').onclick=async()=>{await audio();play()};
+$('test').onclick=async()=>{
+ if(!on)session('playback');$('test').textContent='Tocando…';$('tm').textContent='';
+ try{
+  await audio();if(ctx.state!=='running')throw Error(ctx.state);
+  const d=await play();await new Promise(r=>setTimeout(r,d*1000));
+  $('tm').textContent=(S.snd==='voice'&&!voice?'Ainda não há voz gravada, então tocou o som agudo. ':'')+'O som foi tocado. Se não ouviu, aumente o volume nos botões do aparelho, desligue o silencioso e veja se não há fones ou caixa Bluetooth conectados.'+(S.snd!=='hiss'?' O agudo é difícil de ouvir para muita gente: compare com o Chiado.':'');
+ }catch(e){$('tm').textContent='O navegador bloqueou o som ('+(e?.message||'erro')+'). Feche o app, abra de novo e toque outra vez.'}
+ $('test').textContent='Testar som';
+};
 $('clr').onclick=()=>{log={b:0,s:0,ok:0,done:0,ev:[]};checks=[];save('quieto.log',log);renderLog()};
 for(const g of document.querySelectorAll('.seg'))g.onclick=e=>{const v=e.target.dataset?.v;if(!v)return;S[g.dataset.k]=g.dataset.k==='snd'?v:+v;save('quieto.set',S);render()};
 for(const k of['freq','vol','sens'])$(k).oninput=()=>{S[k]=+$(k).value;save('quieto.set',S);render()};
