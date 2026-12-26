@@ -174,14 +174,14 @@ function detect(m,now){
  if(!ev){
   valley=Math.min(valley+.3,m.db);
   floor+=(m.db-floor)*(m.db<floor?.08:.004);
-  if(m.db>lim&&m.db>valley+7)ev={t:now,pk:m.db,pt:now,r:0,fl:0,n:0,w:now};
+  if(m.db>lim&&m.db>valley+7)ev={t:now,pk:m.db,pt:now,r:0,fl:0,n:0,w:now,h:[],cry:false};
  }
  if(ev){
-  if(m.db>ev.pk){ev.pk=m.db;ev.pt=now}ev.n++;ev.r+=m.ratio;ev.fl+=m.flat;
+  if(m.db>ev.pk){ev.pk=m.db;ev.pt=now}ev.h.push([now,m.db]);ev.n++;ev.r+=m.ratio;ev.fl+=m.flat;
   floor+=(m.db-floor)*.0006;
   const d=now-ev.t,over=m.db<lim-4||m.db<ev.pk-12;
-  if(over){const good=ev.r/ev.n>.45&&d>=45&&d<=750&&ev.pt-ev.t<220;ev=null;valley=m.db;if(good)hit('Latido',now)}
-  else if(d>900&&now-ev.w>900){ev.w=now;const tonal=ev.fl/ev.n<.22&&ev.r/ev.n>.5;ev.r=ev.fl=ev.n=0;if(tonal&&S.whine&&d<20000)hit('Choro',now);if(!tonal||d>=20000)floor+=(m.db-floor)*.3}
+  if(over){const c=ev.h.find(x=>x[1]>ev.pk-12)[0],len=now-c;/* duração só da parte forte: o latido pode vir depois de um rosnado crescente */const good=!ev.cry&&ev.r/ev.n>.45&&len>=45&&len<=1000&&ev.pt-c<450;ev=null;valley=m.db;if(good)hit('Latido',now)}
+  else if(d>900&&now-ev.w>900){ev.w=now;const tonal=ev.fl/ev.n<.22&&ev.r/ev.n>.5;ev.r=ev.fl=ev.n=0;if(tonal&&S.whine&&d<20000){ev.cry=true;hit('Choro',now)};if(!tonal||d>=20000)floor+=(m.db-floor)*.3}
  }
 }
 async function hit(kind,now){
