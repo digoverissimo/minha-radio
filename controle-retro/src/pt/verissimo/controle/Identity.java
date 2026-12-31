@@ -16,7 +16,7 @@ final class Identity {
     final X509Certificate cert;
 
     Identity(File dir) throws Exception {
-        File k = new File(dir, "id.key"), c = new File(dir, "id.crt");
+        File k = new File(dir, "id2.key"), c = new File(dir, "id2.crt");
         if (!k.exists() || !c.exists()) {
             KeyPairGenerator g = KeyPairGenerator.getInstance("RSA");
             g.initialize(2048);
@@ -59,8 +59,12 @@ final class Identity {
         byte[] validity = der(0x30, der(0x17, Proto.utf8("200101000000Z")), der(0x18, Proto.utf8("20600101000000Z")));
         byte[] tbs = der(0x30,
                 der(0xA0, der(2, new byte[]{2})),
-                der(2, new BigInteger(64, new SecureRandom()).add(BigInteger.ONE).toByteArray()),
-                alg, name, validity, name, kp.getPublic().getEncoded());
+                der(2, BigInteger.valueOf(1000).toByteArray()),
+                alg, name, validity, name, kp.getPublic().getEncoded(),
+                // Mesmas extensões da implementação de referência: CA com pathlen 0 e nome alternativo.
+                der(0xA3, der(0x30,
+                        der(0x30, der(6, new byte[]{0x55, 0x1D, 0x13}), der(4, der(0x30, der(1, new byte[]{-1}), der(2, new byte[]{0})))),
+                        der(0x30, der(6, new byte[]{0x55, 0x1D, 0x11}), der(4, der(0x30, der(0x82, Proto.utf8("controle-retro"))))))));
         Signature s = Signature.getInstance("SHA256withRSA");
         s.initSign(kp.getPrivate());
         s.update(tbs);

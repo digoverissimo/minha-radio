@@ -7,7 +7,7 @@ from cryptography import x509
 D='/tmp/fake';os.makedirs(D,exist_ok=True)
 c,k=cg.generate_selfsigned_cert("tv");open(D+'/s.pem','wb').write(c+k)
 srvk=x509.load_pem_x509_certificate(c).public_key().public_numbers()
-log=open(D+'/log','w',buffering=1);trusted=set();code=None
+log=open(D+'/log','w',buffering=1);trusted=set();code=None;refuse=int(os.environ.get('REFUSE','0'))
 i2b=lambda v:v.to_bytes((v.bit_length()+7)//8,'big')
 def rd(s):
     n=sh=0
@@ -44,6 +44,8 @@ def pair(s):
         wr(s,r)
 def remote(s):
     if s.getpeercert(True) not in trusted:log.write('refused\n');return
+    global refuse
+    if refuse:refuse-=1;log.write('refuse on purpose\n');return
     M=rm.RemoteMessage
     m=M();m.remote_configure.code1=622;m.remote_configure.device_info.model='MiTV-MOOQ0';wr(s,m)
     vol=18

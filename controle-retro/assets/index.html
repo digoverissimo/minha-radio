@@ -110,7 +110,7 @@ dialog button:active{filter:brightness(.85)}
 #list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
 #list button{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 4px;font-size:14px;line-height:1.15;background:#c9c0ac}
 #list img,#list i{width:52px;height:52px;border-radius:11px;background:#211f1c;color:#f0e9da;display:grid;place-items:center;font:700 24px "Helvetica Neue",Arial}
-.err{color:#a11505;font-weight:700;min-height:1.4em;margin:8px 0 0}
+.err{overflow-wrap:anywhere;color:#a11505;font-weight:700;min-height:1.4em;margin:8px 0 0}
 </style>
 <dialog id="dPair"><h2>Ligar à TV</h2><p id="pTxt">A TV vai mostrar um código de 6 letras e números. Escreve-o aqui.</p>
 <div id="pCode" hidden><input id="pin" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Código da TV"></div>
@@ -139,7 +139,7 @@ const seg=t=>{t=(''+t).toUpperCase().padStart(4).slice(-4);digits.forEach((g,i)=
 let hold=0,st={paired:true,connected:!live,on:true,vol:18,max:100,muted:false};
 const flash=(t,w,ms=1600)=>{hold=Date.now()+ms;seg(t);if(w)$('say').textContent=w;setTimeout(idle,ms+30)};
 const idle=()=>{if(Date.now()<hold)return;
- if(!st.connected){seg('----');$('say').textContent=st.paired?(st.lost?'TV fora de alcance':'A ligar'):'Toca para ligar'}
+ if(!st.connected){seg('----');$('say').textContent=st.paired?(st.lost?'TV fora de alcance':st.error?'A TV recusou. Toca aqui':'A ligar'):'Toca para ligar'}
  else if(!st.on){seg('OFF');$('say').textContent='TV desligada'}
  else{const d=new Date;seg(String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0'));$('say').textContent=live?'TV ligada':'Demonstração'}};
 
@@ -217,12 +217,12 @@ $('pGo').onclick=async()=>{const g=$('pGo');g.disabled=true;$('pErr').textConten
  catch(e){step(false);$('pErr').textContent=shown?'':'Não resultou. Confirma que a TV está ligada e tenta de novo.'}
  g.disabled=false};
 $('pin').onkeydown=e=>{if(e.key=='Enter')$('pGo').click()};
-$('top').onclick=()=>{if(live&&!st.paired)pair();else poll()};
+$('top').onclick=()=>{if(live&&(!st.paired||!st.connected&&st.error)){pair();if(st.error)$('pErr').textContent='Motivo: '+st.error}else poll()};
 
 /* estado */
-let busy=false;
+let busy=false,asked=false;
 const poll=async()=>{if(!live){idle();return}if(busy||document.hidden)return;busy=true;const o=st;
- try{st=await call('state',undefined,3000);if(!st.paired&&o.paired)pair();
+ try{st=await call('state',undefined,3000);if(!st.paired&&!asked){asked=true;pair()}
   if(o.connected&&st.connected&&(o.vol!=st.vol||o.muted!=st.muted))vol()}
  catch{st={...o,connected:false,lost:true}}busy=false;idle()};
 favs();idle();poll();if(live)load();setInterval(poll,2500);document.addEventListener('visibilitychange',poll);

@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
         text.setOrientation(LinearLayout.VERTICAL);
         text.setGravity(Gravity.CENTER_VERTICAL);
         text.setPadding(dp(48), 0, 0, 0);
-        text.addView(label("Controle Retro", 34, 0xFFF0E9DA, true));
+        text.addView(label("Controle Retro 1.1", 34, 0xFFF0E9DA, true));
         text.addView(label("1. Aponta a câmara do iPhone ao código e abre no Safari.\n"
                 + "2. Escreve no iPhone o código que a TV mostrar.\n"
                 + "3. No Safari: Partilhar, Adicionar ao ecrã principal.", 19, 0xFFC9C2B4, false));
@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
             address.setText(ip == null ? "" : "Se não abrir, escreve no Safari:\nhttp://" + ip.getHostAddress() + path);
             RemoteService s = RemoteService.current;
             status.setText(ip == null ? "A TV está sem rede" : RemoteService.problem != null ? "Erro: " + RemoteService.problem
-                    : s == null ? "A ligar…" : s.tv.connected ? "Pronto a usar" : s.tv.paired ? "A ligar ao serviço da TV…" : "À espera do iPhone");
+                    : s == null ? "A ligar…" : s.tv.connected ? "Pronto a usar" : s.tv.paired ? "A ligar ao serviço da TV…" + (s.tv.error.isEmpty() ? "" : "\n" + s.tv.error) : "À espera do iPhone");
             h.postDelayed(this, 1000);
         }
     };

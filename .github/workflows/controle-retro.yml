@@ -11,9 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Mesma chave entre versões, para atualizar sem desinstalar.
+      - uses: actions/cache@v4
+        with:
+          path: ~/controle-chave
+          key: controle-retro-chave
       - run: |
-          keytool -genkeypair -keystore /tmp/k.jks -storepass controle -keypass controle -alias k -keyalg RSA -keysize 2048 -validity 10000 -dname CN=ControleRetro
-          KEYSTORE=/tmp/k.jks KEYPASS=controle bash controle-retro/build.sh
+          mkdir -p ~/controle-chave
+          [ -f ~/controle-chave/k.jks ] || keytool -genkeypair -keystore ~/controle-chave/k.jks -storepass controle -keypass controle -alias k -keyalg RSA -keysize 2048 -validity 10000 -dname CN=ControleRetro
+          KEYSTORE=~/controle-chave/k.jks KEYPASS=controle bash controle-retro/build.sh
       - run: gh release upload controle-retro controle-retro/out/controle-retro.apk --clobber || gh release create controle-retro controle-retro/out/controle-retro.apk --title "Controle Retro" --notes "App para a Android TV" --latest=false
         env:
           GH_TOKEN: ${{ github.token }}

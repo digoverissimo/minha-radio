@@ -28,14 +28,16 @@ final class TvClient {
     volatile boolean paired, connected, on;
     volatile int volume, volumeMax;
     volatile boolean muted;
-    volatile String app = "", model = "";
+    volatile String app = "", model = "", error = "";
+    /** Combinação de endereço e versão TLS em uso; avança quando a TV recusa. */
+    private int route;
     private volatile int imeCounter, fieldCounter;
 
     private SSLSocket pairing;
 
     TvClient(File dir, Hosts hosts, int pairPort, int remotePort) throws Exception {
         this.id = new Identity(dir);
-        this.pairedFlag = new File(dir, "paired");
+        this.pairedFlag = new File(dir, "paired2");
         this.hosts = hosts;
         this.pairPort = pairPort;
         this.remotePort = remotePort;
@@ -50,15 +52,18 @@ final class TvClient {
     void stop() { stopped = true; close(session); close(pairing); nudge(); }
     void nudge() { synchronized (wake) { wake.notifyAll(); } }
 
-    private SSLSocket open(int port) throws Exception {
+    private SSLSocket open(int port, int route) throws Exception {
         IOException last = null;
-        for (String h : hosts.get()) {
+        String[] all = hosts.get();
+        for (int i = 0; i < all.length; i++) {
+            String h = all[(route + i) % all.length];
             Socket raw = new Socket();
             try {
                 raw.connect(new InetSocketAddress(h, port), 2500);
                 raw.setTcpNoDelay(true);
                 raw.setSoTimeout(12000);
                 SSLSocket s = (SSLSocket) id.sockets().createSocket(raw, h, port, true);
+                if (route / all.length % 2 == 1) s.setEnabledProtocols(new String[]{"TLSv1.2"});
                 s.startHandshake();
                 return s;
             } catch (IOException e) { last = e; close(raw); }
@@ -68,12 +73,11 @@ final class TvClient {
 
     // ---------- sessão ----------
     private void loop() {
-        int refused = 0;
         while (!stopped) {
             boolean got = false;
             if (paired) {
                 try {
-                    SSLSocket s = open(remotePort);
+                    SSLSocket s = open(remotePort, route);
                     session = s;
                     s.setSoTimeout(20000);
                     InputStream in = new BufferedInputStream(s.getInputStream());
@@ -81,19 +85,22 @@ final class TvClient {
                     while (!stopped) {
                         Proto.Msg m = new Proto.Msg(Proto.readFrame(in));
                         got = true;
-                        refused = 0;
+                        error = "";
                         handle(m, o);
                     }
-                } catch (SSLException | EOFException e) {
-                    // Certificado recusado: a TV esqueceu o emparelhamento.
-                    if (!got && ++refused >= 4) { refused = 0; setPaired(false); }
-                } catch (Exception e) { /* rede em baixo: volta a tentar */ }
+                } catch (Exception e) {
+                    // Nunca apaga o emparelhamento sozinho: tenta outra rota e mostra o motivo.
+                    if (!got && !stopped) {
+                        error = "rota " + route + ": " + e.getClass().getSimpleName() + " " + e.getMessage();
+                        route = (route + 1) % 4;
+                    }
+                }
                 connected = false;
                 out = null;
                 close(session);
             }
             synchronized (wake) {
-                try { wake.wait(got ? 500 : 3000); } catch (InterruptedException e) { return; }
+                try { wake.wait(got || !error.isEmpty() ? 800 : 3000); } catch (InterruptedException e) { return; }
             }
         }
     }
@@ -156,7 +163,7 @@ final class TvClient {
     /** Faz a TV mostrar o código de 6 caracteres. */
     synchronized void pairStart() throws Exception {
         close(pairing);
-        SSLSocket s = open(pairPort);
+        SSLSocket s = open(pairPort, 0);
         pairing = s;
         Proto enc = new Proto().num(1, 3).num(2, 6);
         OutputStream o = s.getOutputStream();
@@ -189,6 +196,8 @@ final class TvClient {
         close(s);
         pairing = null;
         if (m.num(2) != 200 || !m.has(41)) throw new IOException("a TV recusou o código");
+        error = "";
+        route = 0;
         setPaired(true);
         nudge();
         return true;

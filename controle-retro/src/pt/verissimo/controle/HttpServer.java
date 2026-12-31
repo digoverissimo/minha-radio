@@ -112,7 +112,7 @@ final class HttpServer {
     }
     private String state() {
         return "{\"paired\":" + tv.paired + ",\"connected\":" + tv.connected + ",\"on\":" + tv.on + ",\"vol\":" + tv.volume
-                + ",\"max\":" + tv.volumeMax + ",\"muted\":" + tv.muted + ",\"app\":" + quote(tv.app) + ",\"model\":" + quote(tv.model) + "}";
+                + ",\"max\":" + tv.volumeMax + ",\"muted\":" + tv.muted + ",\"app\":" + quote(tv.app) + ",\"error\":" + quote(tv.error) + ",\"model\":" + quote(tv.model) + "}";
     }
     static String quote(String s) {
         StringBuilder b = new StringBuilder("\"");
