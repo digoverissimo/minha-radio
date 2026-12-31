@@ -5,20 +5,20 @@ import android.content.*;
 import android.content.pm.*;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
+import android.media.AudioManager;
 import android.net.wifi.WifiManager;
 import android.os.*;
 import java.io.*;
-import java.net.InetAddress;
 import java.security.SecureRandom;
 import java.util.*;
 
 /** Mantém o controle disponível em segundo plano. */
-public class RemoteService extends Service implements HttpServer.Apps {
+public class RemoteService extends Service implements HttpServer.Tv {
     static final int PORT = 8070;
     static volatile RemoteService current;
     static volatile String problem;
 
-    TvClient tv;
+    TvLink link;
     private HttpServer http;
     private Mdns mdns;
     private WifiManager.MulticastLock multicast;
@@ -55,12 +55,9 @@ public class RemoteService extends Service implements HttpServer.Apps {
             multicast.acquire();
             wifi = w.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "controle");
             wifi.acquire();
-            tv = new TvClient(getFilesDir(), () -> {
-                InetAddress a = Mdns.lan();
-                return a == null ? new String[]{"127.0.0.1"} : new String[]{"127.0.0.1", a.getHostAddress()};
-            }, 6467, 6466);
-            http = new HttpServer(PORT, token(this), tv, asset("index.html"), asset("icon.png"), this);
-            tv.start();
+            link = new TvLink(getFilesDir(), getPackageCodePath(), 5555);
+            http = new HttpServer(PORT, token(this), link, asset("index.html"), asset("icon.png"), this);
+            link.start();
             http.start();
             mdns = new Mdns();
             mdns.start();
@@ -73,16 +70,26 @@ public class RemoteService extends Service implements HttpServer.Apps {
     @Override public void onDestroy() {
         current = null;
         if (http != null) http.stop();
-        if (tv != null) tv.stop();
+        if (link != null) link.stop();
         if (mdns != null) mdns.stop();
         if (multicast != null && multicast.isHeld()) multicast.release();
         if (wifi != null && wifi.isHeld()) wifi.release();
         super.onDestroy();
     }
-    private byte[] asset(String name) throws IOException { try (InputStream in = getAssets().open(name)) { return HttpServer.readAll(in); } }
+    private byte[] asset(String name) throws IOException { try (InputStream in = getAssets().open(name)) { return Io.readAll(in); } }
 
     // Apps instalados na TV
-    @Override public String json() {
+    @Override public String component(String pkg) {
+        Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
+        return i == null || i.getComponent() == null ? null : i.getComponent().flattenToString();
+    }
+    @Override public boolean on() { return ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); }
+    private AudioManager audio() { return (AudioManager) getSystemService(AUDIO_SERVICE); }
+    @Override public int[] volume() {
+        return new int[]{audio().getStreamVolume(AudioManager.STREAM_MUSIC), audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC)};
+    }
+    @Override public boolean muted() { return audio().isStreamMute(AudioManager.STREAM_MUSIC); }
+    @Override public String apps() {
         PackageManager pm = getPackageManager();
         TreeMap<String, String> found = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0)) {

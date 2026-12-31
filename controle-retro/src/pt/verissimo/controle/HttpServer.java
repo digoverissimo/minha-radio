@@ -7,7 +7,8 @@ import java.util.concurrent.*;
 
 /** Servidor HTTP mínimo. Tudo vive em /r/CHAVE/, por isso só entra quem leu o QR na TV. */
 final class HttpServer {
-    interface Apps { String json(); byte[] icon(String pkg); }
+    /** O que o app sabe da TV sem precisar da ligação de comandos. */
+    interface Tv { String apps(); byte[] icon(String pkg); String component(String pkg); boolean on(); int[] volume(); boolean muted(); }
 
     private static final Map<String, Integer> KEYS = new HashMap<>();
     static {
@@ -18,16 +19,16 @@ final class HttpServer {
         for (int i = 0; i < 10; i++) KEYS.put("" + i, 7 + i);
     }
 
-    private final TvClient tv;
+    private final TvLink link;
     private final byte[] page, icon;
-    private final Apps apps;
+    private final Tv tv;
     private final String base;
     private final ServerSocket server;
     private final ExecutorService pool = new ThreadPoolExecutor(0, 24, 30, TimeUnit.SECONDS, new SynchronousQueue<Runnable>());
 
-    HttpServer(int port, String token, TvClient tv, byte[] page, byte[] icon, Apps apps) throws IOException {
+    HttpServer(int port, String token, TvLink link, byte[] page, byte[] icon, Tv tv) throws IOException {
         this.base = "/r/" + token + "/";
-        this.tv = tv; this.page = page; this.icon = icon; this.apps = apps;
+        this.link = link; this.page = page; this.icon = icon; this.tv = tv;
         server = new ServerSocket();
         server.setReuseAddress(true);
         server.bind(new InetSocketAddress(port));
@@ -75,7 +76,7 @@ final class HttpServer {
     private void route(OutputStream o, String method, String url, String body) throws IOException {
         int q = url.indexOf('?');
         String path = q < 0 ? url : url.substring(0, q), arg = q < 0 ? "" : URLDecoder.decode(url.substring(q + 1), "UTF-8");
-        if (!path.startsWith(base)) { reply(o, 404, "text/plain", Proto.utf8("Abre o Controle Retro na TV e le o codigo QR.")); return; }
+        if (!path.startsWith(base)) { reply(o, 404, "text/plain", Io.utf8("Abre o Controle Retro na TV e le o codigo QR.")); return; }
         String p = path.substring(base.length());
         try {
             if (method.equals("GET")) {
@@ -83,9 +84,9 @@ final class HttpServer {
                     case "": reply(o, 200, "text/html; charset=utf-8", page); return;
                     case "icon.png": reply(o, 200, "image/png", icon); return;
                     case "state": json(o, 200, state()); return;
-                    case "apps": json(o, 200, apps.json()); return;
+                    case "apps": json(o, 200, tv.apps()); return;
                     case "appicon":
-                        byte[] b = apps.icon(arg);
+                        byte[] b = tv.icon(arg);
                         if (b != null) { reply(o, 200, "image/png", b); return; }
                 }
             } else if (method.equals("POST")) {
@@ -94,15 +95,16 @@ final class HttpServer {
                         String[] a = arg.split(",");
                         Integer code = KEYS.get(a[0]);
                         if (code == null) break;
-                        tv.key(code, a.length > 1 ? (a[1].equals("down") ? 1 : 2) : TvClient.SHORT);
+                        // Em standby a tecla de ligar tem de ser a de acordar.
+                        if (code == 26 && !tv.on()) code = 224;
+                        link.line("K " + code + " " + (a.length < 2 ? "press" : a[1].equals("down") ? "down" : "up"));
                         json(o, 200, "{}"); return;
-                    case "text": tv.text(body); json(o, 200, "{}"); return;
+                    case "text": link.line("T " + body.replaceAll("[\\r\\n]", " ")); json(o, 200, "{}"); return;
                     case "app":
-                        if (!body.matches("[A-Za-z0-9_.]{1,200}")) break;
-                        tv.launch("market://launch?id=" + body);
+                        String c = tv.component(body);
+                        if (c == null) break;
+                        link.line("A " + c);
                         json(o, 200, "{}"); return;
-                    case "pair": tv.pairStart(); json(o, 200, "{}"); return;
-                    case "code": json(o, 200, "{\"ok\":" + tv.pairFinish(body.trim()) + "}"); return;
                 }
             }
             json(o, 404, "{}");
@@ -111,8 +113,9 @@ final class HttpServer {
         }
     }
     private String state() {
-        return "{\"paired\":" + tv.paired + ",\"connected\":" + tv.connected + ",\"on\":" + tv.on + ",\"vol\":" + tv.volume
-                + ",\"max\":" + tv.volumeMax + ",\"muted\":" + tv.muted + ",\"app\":" + quote(tv.app) + ",\"error\":" + quote(tv.error) + ",\"model\":" + quote(tv.model) + "}";
+        int[] v = tv.volume();
+        return "{\"connected\":" + link.connected() + ",\"stage\":" + quote(link.stage) + ",\"error\":" + quote(link.error)
+                + ",\"on\":" + tv.on() + ",\"vol\":" + v[0] + ",\"max\":" + v[1] + ",\"muted\":" + tv.muted() + "}";
     }
     static String quote(String s) {
         StringBuilder b = new StringBuilder("\"");
@@ -123,10 +126,10 @@ final class HttpServer {
         }
         return b.append('"').toString();
     }
-    private static void json(OutputStream o, int code, String s) throws IOException { reply(o, code, "application/json; charset=utf-8", Proto.utf8(s)); }
+    private static void json(OutputStream o, int code, String s) throws IOException { reply(o, code, "application/json; charset=utf-8", Io.utf8(s)); }
     private static void reply(OutputStream o, int code, String type, byte[] b) throws IOException {
         ByteArrayOutputStream r = new ByteArrayOutputStream();
-        r.write(Proto.utf8("HTTP/1.1 " + code + (code == 200 ? " OK" : " Erro") + "\r\nContent-Type: " + type + "\r\nContent-Length: " + b.length
+        r.write(Io.utf8("HTTP/1.1 " + code + (code == 200 ? " OK" : " Erro") + "\r\nContent-Type: " + type + "\r\nContent-Length: " + b.length
                 + "\r\nCache-Control: " + (type.equals("image/png") ? "max-age=86400" : "no-store") + "\r\nReferrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\n\r\n"));
         r.write(b);
         o.write(r.toByteArray());
@@ -140,11 +143,5 @@ final class HttpServer {
             if (b.length() > 8192) throw new IOException("linha demasiado longa");
         }
         return b.toString();
-    }
-    static byte[] readAll(InputStream in) throws IOException {
-        ByteArrayOutputStream o = new ByteArrayOutputStream();
-        byte[] b = new byte[8192];
-        for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
-        return o.toByteArray();
     }
 }

@@ -1,10 +1,12 @@
 package pt.verissimo.controle;
 
 import android.app.Activity;
+import android.content.*;
 import android.graphics.*;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.*;
-import android.view.Gravity;
+import android.provider.Settings;
+import android.view.*;
 import android.widget.*;
 import java.net.InetAddress;
 
@@ -12,6 +14,7 @@ import java.net.InetAddress;
 public class MainActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private TextView address, status;
+    private Button setup;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -31,12 +34,20 @@ public class MainActivity extends Activity {
         text.setOrientation(LinearLayout.VERTICAL);
         text.setGravity(Gravity.CENTER_VERTICAL);
         text.setPadding(dp(48), 0, 0, 0);
-        text.addView(label("Controle Retro 1.1", 34, 0xFFF0E9DA, true));
+        text.addView(label("Controle Retro 1.2", 34, 0xFFF0E9DA, true));
         text.addView(label("1. Aponta a câmara do iPhone ao código e abre no Safari.\n"
-                + "2. Escreve no iPhone o código que a TV mostrar.\n"
-                + "3. No Safari: Partilhar, Adicionar ao ecrã principal.", 19, 0xFFC9C2B4, false));
+                + "2. No Safari: Partilhar, Adicionar ao ecrã principal."
+                , 19, 0xFFC9C2B4, false));
         text.addView(address = label("", 16, 0xFF9A9488, false));
         text.addView(status = label("", 19, 0xFFFF4A32, true));
+
+        text.addView(setup = new Button(this), new LinearLayout.LayoutParams(-2, -2));
+        setup.setOnClickListener(v -> {
+            boolean dev = Settings.Global.getInt(getContentResolver(), Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0;
+            for (String a : dev ? new String[]{Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS, Settings.ACTION_SETTINGS}
+                    : new String[]{Settings.ACTION_DEVICE_INFO_SETTINGS, Settings.ACTION_SETTINGS})
+                try { startActivity(new Intent(a)); return; } catch (ActivityNotFoundException e) { /* tenta o seguinte */ }
+        });
 
         LinearLayout root = new LinearLayout(this);
         root.setGravity(Gravity.CENTER);
@@ -53,8 +64,16 @@ public class MainActivity extends Activity {
             InetAddress ip = Mdns.lan();
             address.setText(ip == null ? "" : "Se não abrir, escreve no Safari:\nhttp://" + ip.getHostAddress() + path);
             RemoteService s = RemoteService.current;
+            String stage = s == null ? "" : s.link.stage;
+            boolean dev = Settings.Global.getInt(getContentResolver(), Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) != 0;
+            setup.setVisibility(stage.equals("off") ? View.VISIBLE : View.GONE);
+            setup.setText(dev ? "Abrir Opções de programador" : "Abrir Acerca de");
             status.setText(ip == null ? "A TV está sem rede" : RemoteService.problem != null ? "Erro: " + RemoteService.problem
-                    : s == null ? "A ligar…" : s.tv.connected ? "Pronto a usar" : s.tv.paired ? "A ligar ao serviço da TV…" + (s.tv.error.isEmpty() ? "" : "\n" + s.tv.error) : "À espera do iPhone");
+                    : stage.equals("ok") ? "Pronto a usar"
+                    : stage.equals("off") ? (dev ? "Falta ligar a Depuração USB nas Opções de programador."
+                            : "Em Acerca de, carrega 7 vezes em Compilação. Depois volta aqui.")
+                    : stage.equals("auth") ? "Na janela que apareceu, marca Permitir sempre e aceita."
+                    : "A ligar… " + (s == null ? "" : s.link.error));
             h.postDelayed(this, 1000);
         }
     };

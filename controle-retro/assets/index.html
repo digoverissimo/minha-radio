@@ -106,15 +106,12 @@ dialog button{min-height:48px;border-radius:8px;padding:0 16px;font-weight:700;b
 dialog button.go{background:#c4240f;color:#fff}
 dialog button:active{filter:brightness(.85)}
 .bt{display:flex;gap:10px;margin-top:12px}.bt button{flex:1}
-#pin{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-size:30px;font-weight:700}
 #list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
 #list button{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 4px;font-size:14px;line-height:1.15;background:#c9c0ac}
 #list img,#list i{width:52px;height:52px;border-radius:11px;background:#211f1c;color:#f0e9da;display:grid;place-items:center;font:700 24px "Helvetica Neue",Arial}
 .err{overflow-wrap:anywhere;color:#a11505;font-weight:700;min-height:1.4em;margin:8px 0 0}
 </style>
-<dialog id="dPair"><h2>Ligar à TV</h2><p id="pTxt">A TV vai mostrar um código de 6 letras e números. Escreve-o aqui.</p>
-<div id="pCode" hidden><input id="pin" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Código da TV"></div>
-<p class="err" id="pErr"></p><div class="bt"><button class="go" id="pGo">Mostrar código na TV</button></div></dialog>
+<dialog id="dPair"><h2 id="pTit"></h2><p id="pTxt"></p><p class="err" id="pErr"></p><div class="bt"><button class="go" data-x>Fechar</button></div></dialog>
 <dialog id="dText"><h2>Escrever na TV</h2><p>Abre primeiro o campo de texto ou a pesquisa na TV.</p>
 <input id="txt" autocomplete="off" enterkeyhint="send" aria-label="Texto para enviar">
 <div class="bt"><button class="go" id="tGo">Enviar</button><button data-k="DEL" data-r>Apagar</button><button data-k="ENTER">Enter</button></div><div class="bt"><button data-x>Fechar</button></div></dialog>
@@ -136,10 +133,10 @@ const P={a:'M8 3h24l-5 6H13z',b:'M35 6v21l-6-4V11z',c:'M35 33v21l-6-5V37z',d:'M8
 $('seg').innerHTML=[0,1,2,3].map(i=>`<g transform="translate(${i*50+4} 0) skewX(-5)">${Object.keys(P).map(s=>`<path d="${P[s]}" data-s="${s}"/>`).join('')}</g>`).join('');
 const digits=[...$('seg').children];
 const seg=t=>{t=(''+t).toUpperCase().padStart(4).slice(-4);digits.forEach((g,i)=>[...g.children].forEach(p=>p.classList.toggle('l',(S[t[i]]||'').includes(p.dataset.s))))};
-let hold=0,st={paired:true,connected:!live,on:true,vol:18,max:100,muted:false};
+let hold=0,st={connected:!live,on:true,vol:18,max:100,muted:false};
 const flash=(t,w,ms=1600)=>{hold=Date.now()+ms;seg(t);if(w)$('say').textContent=w;setTimeout(idle,ms+30)};
 const idle=()=>{if(Date.now()<hold)return;
- if(!st.connected){seg('----');$('say').textContent=st.paired?(st.lost?'TV fora de alcance':st.error?'A TV recusou. Toca aqui':'A ligar'):'Toca para ligar'}
+ if(!st.connected){seg('----');$('say').textContent=st.lost?'TV fora de alcance':st.stage=='off'||st.stage=='auth'?'Toca aqui':'A ligar'}
  else if(!st.on){seg('OFF');$('say').textContent='TV desligada'}
  else{const d=new Date;seg(String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0'));$('say').textContent=live?'TV ligada':'Demonstração'}};
 
@@ -207,22 +204,15 @@ $('kb').onclick=()=>{click();$('dText').showModal();$('txt').focus()};
 const sendTxt=()=>{const t=$('txt').value;if(!t)return;blink();post('text',t).then(()=>{$('txt').value='';flash('----','Texto enviado')},lose)};
 $('tGo').onclick=sendTxt;$('txt').onkeydown=e=>{if(e.key=='Enter')sendTxt()};
 
-/* emparelhar */
-let shown=false;
-const step=c=>{shown=c;$('pCode').hidden=!c;$('pGo').textContent=c?'Confirmar':'Mostrar código na TV'};
-const pair=()=>{if($('dPair').open)return;step(false);$('pErr').textContent='';$('dPair').showModal()};
-$('pGo').onclick=async()=>{const g=$('pGo');g.disabled=true;$('pErr').textContent='';
- try{if(!shown){await call('pair','',15000);step(true);$('pin').value='';$('pin').focus()}
-  else{const r=await call('code',$('pin').value,15000);if(r.ok){$('dPair').close();st.paired=true;setTimeout(poll,900);load()}else $('pErr').textContent='Código errado. Confere no ecrã da TV.'}}
- catch(e){step(false);$('pErr').textContent=shown?'':'Não resultou. Confirma que a TV está ligada e tenta de novo.'}
- g.disabled=false};
-$('pin').onkeydown=e=>{if(e.key=='Enter')$('pGo').click()};
-$('top').onclick=()=>{if(live&&(!st.paired||!st.connected&&st.error)){pair();if(st.error)$('pErr').textContent='Motivo: '+st.error}else poll()};
+/* o que falta fazer na TV */
+const help=()=>{const [t,p]=st.stage=='off'?['Falta ligar a depuração','Abre o Controle Retro na TV e segue a indicação a vermelho: é preciso ativar a Depuração USB uma vez.']:st.stage=='auth'?['Autoriza na TV','Na janela que apareceu na TV, marca Permitir sempre e aceita com o comando.']:['Ainda sem ligação','O controle está a tentar ligar à TV. Se não passar, abre o Controle Retro na TV.'];
+ $('pTit').textContent=t;$('pTxt').textContent=p;$('pErr').textContent=st.error||'';if(!$('dPair').open)$('dPair').showModal()};
+$('top').onclick=()=>{if(live&&!st.connected&&!st.lost)help();else poll()};
 
 /* estado */
-let busy=false,asked=false;
+let busy=false,asked='';
 const poll=async()=>{if(!live){idle();return}if(busy||document.hidden)return;busy=true;const o=st;
- try{st=await call('state',undefined,3000);if(!st.paired&&!asked){asked=true;pair()}
+ try{st=await call('state',undefined,3000);if(st.connected&&$('dPair').open)$('dPair').close();if((st.stage=='off'||st.stage=='auth')&&asked!=st.stage){asked=st.stage;help()}
   if(o.connected&&st.connected&&(o.vol!=st.vol||o.muted!=st.muted))vol()}
  catch{st={...o,connected:false,lost:true}}busy=false;idle()};
 favs();idle();poll();if(live)load();setInterval(poll,2500);document.addEventListener('visibilitychange',poll);

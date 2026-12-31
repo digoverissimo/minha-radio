@@ -5,7 +5,7 @@ final class Qr {
     static final int N = 29;
 
     static boolean[][] encode(String text) {
-        byte[] t = Proto.utf8(text);
+        byte[] t = Io.utf8(text);
         if (t.length > 53) throw new IllegalArgumentException("texto longo");
         boolean[] bits = new boolean[70 * 8];
         int[] p = {0};

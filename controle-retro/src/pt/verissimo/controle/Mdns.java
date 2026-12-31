@@ -69,7 +69,7 @@ final class Mdns {
     }
     private static byte[] name() {
         ByteArrayOutputStream o = new ByteArrayOutputStream();
-        for (String p : new String[]{HOST, "local"}) { byte[] b = Proto.utf8(p); o.write(b.length); o.write(b, 0, b.length); }
+        for (String p : new String[]{HOST, "local"}) { byte[] b = Io.utf8(p); o.write(b.length); o.write(b, 0, b.length); }
         o.write(0);
         return o.toByteArray();
     }
