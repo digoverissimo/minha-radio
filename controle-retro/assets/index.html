@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8">
+<title>Controle Retro</title>
+<meta name="claude:search" content="Controle remoto de televisão com aspeto dos anos 80 para usar no telemóvel. Tem direcional, volume, canais, números, play e pausa, teclas coloridas para abrir apps, gaveta de apps e teclado. Plástico preto, botões de borracha e visor de LED vermelho. TV remote control, retro 1980s remote.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Controle">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1a18">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:dark;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+--u:min(100vw / 390,(100dvh - var(--st) - var(--sb)) / 742,1.35px);--print:#d9d2c2;--red:#ff3b22}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#1b1a18}
+body{font:700 calc(var(--u)*12)/1.1 "Helvetica Neue","Arial Narrow",Arial,sans-serif;font-stretch:condensed;color:var(--print);touch-action:manipulation;
+padding:var(--st) 0 var(--sb);display:grid;place-items:center;
+background:linear-gradient(90deg,#0b0b0a 0,#2d2b28 5%,#211f1d 13%,#1d1c1a 87%,#2a2826 95%,#090908 100%)}
+button{font:inherit;color:inherit;border:0;padding:0;margin:0;background:none;touch-action:none}
+main{width:calc(var(--u)*390);height:calc(var(--u)*742);padding:calc(var(--u)*8) calc(var(--u)*26) calc(var(--u)*10);display:flex;flex-direction:column;justify-content:space-between}
+.k{position:relative;color:#eee7d8;background:linear-gradient(#45423d,#2b2926 55%,#24221f);border-radius:calc(var(--u)*7);
+box-shadow:0 0 0 calc(var(--u)*2) #0c0b0a,0 calc(var(--u)*5) 0 calc(var(--u)*1) #0c0b0a,inset 0 calc(var(--u)*1.4) 0 #6a665e,inset 0 calc(var(--u)*-2) calc(var(--u)*3) #0006;
+display:grid;place-items:center;text-align:center;transition:transform .05s}
+.k.on{transform:translateY(calc(var(--u)*3.5));box-shadow:0 0 0 calc(var(--u)*2) #0c0b0a,0 calc(var(--u)*1.5) 0 calc(var(--u)*1) #0c0b0a,inset 0 calc(var(--u)*2) calc(var(--u)*6) #000a;filter:brightness(.88)}
+.k svg{width:calc(var(--u)*22);height:calc(var(--u)*22);fill:currentColor;display:block}
+.k:focus-visible{outline:2px solid #fff;outline-offset:3px}
+small{font-size:calc(var(--u)*11.5);font-weight:700;color:var(--print);display:block;text-align:center}.row small{margin-bottom:calc(var(--u)*6)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><main>
+
+<style>
+#top{height:calc(var(--u)*84);border-radius:calc(var(--u)*8);background:linear-gradient(168deg,#3a0f0c 0 38%,#210706 38.4% 100%);box-shadow:0 0 0 calc(var(--u)*2) #080706,inset 0 0 calc(var(--u)*14) #000c;
+display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*16);width:100%;touch-action:manipulation}
+#led{width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;background:#4c0f08;box-shadow:inset 0 1px 2px #000}
+#led.lit{background:radial-gradient(circle at 40% 35%,#ffd0c4,#ff3b22 45%,#c81a06);box-shadow:0 0 calc(var(--u)*14) #ff3b22}
+#seg{height:calc(var(--u)*46);display:block}
+#seg path{fill:#ff3b22;opacity:.07}#seg path.l{opacity:1}
+#say{width:calc(var(--u)*82);font-size:calc(var(--u)*13);line-height:1.2;color:#ff9a86;text-align:right}
+</style>
+<button id="top" aria-label="Estado da ligação"><span id="led"></span><svg id="seg" viewBox="0 0 196 60" aria-hidden="true"></svg><span id="say" role="status">A ligar</span></button>
+
+<style>
+.row{display:flex;justify-content:space-between;align-items:flex-end}
+.sm{width:calc(var(--u)*66);height:calc(var(--u)*34)}
+#pw{background:linear-gradient(#f0523b,#c4240f 60%,#a81c09);box-shadow:0 0 0 calc(var(--u)*2) #0c0b0a,0 calc(var(--u)*5) 0 calc(var(--u)*1) #0c0b0a,inset 0 calc(var(--u)*1.4) 0 #ff9c88;color:#fff}
+#nums{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*13) calc(var(--u)*13)}
+#nums .k{height:calc(var(--u)*36);font-size:calc(var(--u)*21)}
+#nums .t{font-size:calc(var(--u)*13)}
+</style>
+<div class="row">
+<div><small>Ligar</small><button class="k sm" id="pw" data-k="POWER" aria-label="Ligar ou desligar"><svg viewBox="0 0 24 24"><path d="M10.7 2h2.6v10h-2.6zM7.4 4.6l1.4 2.2a6.8 6.8 0 1 0 6.4 0l1.4-2.2a9.4 9.4 0 1 1-9.2 0z"/></svg></button></div>
+<div><small>Entrada</small><button class="k sm" data-k="INPUT" aria-label="Entrada"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3v-5h2.4v2.6h13.2V7.4H5.4V10H3zM10 8l5 4-5 4v-2.8H1v-2.4h9z"/></svg></button></div>
+<div><small>Teclado</small><button class="k sm" id="kb" aria-label="Escrever com o teclado"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 5h22v14H1zm3 3v2h2V8zm4 0v2h2V8zm4 0v2h2V8zm4 0v2h4V8zM4 11.500v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zm4 0v2h4v-2zM7 15v2h10v-2z"/></svg></button></div>
+<div><small>Definições</small><button class="k sm" data-k="SETTINGS" aria-label="Definições da TV"><svg viewBox="0 0 24 24"><path d="M3 5h9v2.600H3zm13 0h5v2.600h-5zM12.500 3H15v6.600h-2.500zM3 11h3v2.600H3zm7 0h11v2.600H10zM6.500 9H9v6.600H6.500zM3 17h10v2.600H3zm14 0h4v2.600h-4zm-3.500-2H16v6.600h-2.500z"/></svg></button></div>
+</div>
+
+<div id="nums"></div>
+
+<style>
+#mid{display:flex;justify-content:space-between;align-items:center}
+.rock{width:calc(var(--u)*58);height:calc(var(--u)*150);display:grid;grid-template-rows:1fr auto 1fr;border-radius:calc(var(--u)*10);background:#0c0b0a;padding:calc(var(--u)*2);gap:0}
+.rock .k{border-radius:calc(var(--u)*8);box-shadow:inset 0 calc(var(--u)*1.4) 0 #6a665e}
+.rock .k.on{transform:none;box-shadow:inset 0 calc(var(--u)*3) calc(var(--u)*8) #000d}
+.rock small{padding:calc(var(--u)*6) 0}
+#pad{position:relative;width:calc(var(--u)*184);height:calc(var(--u)*184);border-radius:50%;background:#0c0b0a;box-shadow:0 calc(var(--u)*5) 0 #0c0b0a,0 0 0 calc(var(--u)*3) #0c0b0a}
+#pad .k{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;box-shadow:none;background:radial-gradient(circle at 50% 36%,#4a4741,#2a2825 70%);transition:none}
+#pad .k.on{transform:none;filter:brightness(.68)}
+#pad .k svg{position:absolute;width:calc(var(--u)*24);height:calc(var(--u)*24)}
+#pad [data-k=UP]{clip-path:polygon(2% 0,98% 0,50% 48%)}#pad [data-k=UP] svg{top:7%;left:calc(50% - var(--u)*12)}
+#pad [data-k=DOWN]{clip-path:polygon(2% 100%,98% 100%,50% 52%)}#pad [data-k=DOWN] svg{bottom:7%;left:calc(50% - var(--u)*12);rotate:180deg}
+#pad [data-k=LEFT]{clip-path:polygon(0 2%,0 98%,48% 50%)}#pad [data-k=LEFT] svg{left:7%;top:calc(50% - var(--u)*12);rotate:-90deg}
+#pad [data-k=RIGHT]{clip-path:polygon(100% 2%,100% 98%,52% 50%)}#pad [data-k=RIGHT] svg{right:7%;top:calc(50% - var(--u)*12);rotate:90deg}
+#pad #ok{inset:27%;width:46%;height:46%;font-size:calc(var(--u)*24);color:#26231f;background:linear-gradient(#efe8d8,#c9c1ae);box-shadow:0 0 0 calc(var(--u)*5) #0c0b0a,inset 0 calc(var(--u)*2) 0 #fffaf0}
+</style>
+<div id="mid">
+<div class="rock"><button class="k" data-k="VOLUP" data-r aria-label="Aumentar volume"><svg viewBox="0 0 24 24"><path d="M10.500 4h3v6.500H20v3h-6.500V20h-3v-6.500H4v-3h6.500z"/></svg></button><small>Volume</small><button class="k" data-k="VOLDOWN" data-r aria-label="Diminuir volume"><svg viewBox="0 0 24 24"><path d="M4 10.500h16v3H4z"/></svg></button></div>
+<div id="pad">
+<button class="k" data-k="UP" data-r aria-label="Cima"><svg viewBox="0 0 24 24"><path d="M12 6l9 12H3z"/></svg></button><button class="k" data-k="RIGHT" data-r aria-label="Direita"><svg viewBox="0 0 24 24"><path d="M12 6l9 12H3z"/></svg></button><button class="k" data-k="DOWN" data-r aria-label="Baixo"><svg viewBox="0 0 24 24"><path d="M12 6l9 12H3z"/></svg></button><button class="k" data-k="LEFT" data-r aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M12 6l9 12H3z"/></svg></button>
+<button class="k" id="ok" data-k="OK" data-hold>OK</button></div>
+<div class="rock"><button class="k" data-k="CHUP" data-r aria-label="Canal seguinte"><svg viewBox="0 0 24 24"><path d="M12 6l9 12H3z"/></svg></button><small>Canal</small><button class="k" data-k="CHDOWN" data-r aria-label="Canal anterior"><svg viewBox="0 0 24 24" style="rotate:180deg"><path d="M12 6l9 12H3z"/></svg></button></div>
+</div>
+
+<div class="row" id="nav"></div>
+<div class="row" id="tape"></div>
+
+<style>
+#nav .k{width:calc(var(--u)*102);height:calc(var(--u)*38);font-size:calc(var(--u)*14)}
+#tape .k{width:calc(var(--u)*59);height:calc(var(--u)*34)}#tape [data-k=PLAY]{width:calc(var(--u)*80)}
+#fav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--u)*12)}
+#fav .k{width:100%;height:calc(var(--u)*30)}
+#fav small{margin-top:calc(var(--u)*10);font-size:calc(var(--u)*12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+#brand{display:flex;justify-content:space-between;align-items:baseline;border-top:calc(var(--u)*1.5) solid #6b665c;padding-top:calc(var(--u)*7);font-size:calc(var(--u)*13);color:#a9a294}
+#brand b{font-size:calc(var(--u)*19);font-weight:800;font-style:italic;color:var(--print)}
+</style>
+<div id="fav"></div>
+<div id="brand"><b>Veríssimo</b><span>Controle remoto RC-86</span></div>
+</main>
+
+<style>
+dialog{position:fixed;inset:auto 0 0;width:100%;max-width:520px;max-height:82dvh;margin:0 auto;border:0;border-radius:18px 18px 0 0;padding:20px 20px calc(20px + var(--sb));background:#d8d0be;color:#211f1c;overflow-y:auto;font:500 17px/1.4 "Helvetica Neue",Arial,sans-serif}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:24px;line-height:1.15;margin:0 0 8px}dialog p{margin:0 0 14px}
+dialog input{width:100%;font:500 20px "Helvetica Neue",Arial,sans-serif;padding:13px;border:2px solid #211f1c;border-radius:8px;background:#fffdf6;color:#211f1c;-webkit-user-select:text;user-select:text}
+dialog button{min-height:48px;border-radius:8px;padding:0 16px;font-weight:700;background:#bdb4a0;color:#211f1c}
+dialog button.go{background:#c4240f;color:#fff}
+dialog button:active{filter:brightness(.85)}
+.bt{display:flex;gap:10px;margin-top:12px}.bt button{flex:1}
+#pin{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-size:30px;font-weight:700}
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+#list button{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 4px;font-size:14px;line-height:1.15;background:#c9c0ac}
+#list img,#list i{width:52px;height:52px;border-radius:11px;background:#211f1c;color:#f0e9da;display:grid;place-items:center;font:700 24px "Helvetica Neue",Arial}
+.err{color:#a11505;font-weight:700;min-height:1.4em;margin:8px 0 0}
+</style>
+<dialog id="dPair"><h2>Ligar à TV</h2><p id="pTxt">A TV vai mostrar um código de 6 letras e números. Escreve-o aqui.</p>
+<div id="pCode" hidden><input id="pin" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Código da TV"></div>
+<p class="err" id="pErr"></p><div class="bt"><button class="go" id="pGo">Mostrar código na TV</button></div></dialog>
+<dialog id="dText"><h2>Escrever na TV</h2><p>Abre primeiro o campo de texto ou a pesquisa na TV.</p>
+<input id="txt" autocomplete="off" enterkeyhint="send" aria-label="Texto para enviar">
+<div class="bt"><button class="go" id="tGo">Enviar</button><button data-k="DEL" data-r>Apagar</button><button data-k="ENTER">Enter</button></div><div class="bt"><button data-x>Fechar</button></div></dialog>
+<dialog id="dApps"><h2 id="aTit">Apps da TV</h2><p id="aTxt"></p><div id="list"></div><div class="bt"><button id="snd"></button><button class="go" data-x>Fechar</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), live=/^\/r\/[^/]+\/$/.test(location.pathname);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ico={rew:'<path d="M12 5v14L2 12zM22 5v14l-10-7z"/>',ff:'<path d="M2 5l10 7-10 7zM12 5l10 7-10 7z"/>',prev:'<path d="M3 5h3v14H3zM21 5v14L8 12z"/>',next:'<path d="M18 5h3v14h-3zM3 5l13 7-13 7z"/>',play:'<path d="M2 5l10 7-10 7zM14 5h3.200v14H14zM19 5h3.200v14H19z"/>'};
+const key=(k,h,c='',a='')=>`<button class="k ${c}" data-k="${k}" aria-label="${a||h}">${h}</button>`, svg=n=>`<svg viewBox="0 0 24 24">${ico[n]}</svg>`;
+$('nums').innerHTML=[1,2,3].map(n=>key(n,n)).join('')+key('GUIDE','Guia','t')+[4,5,6].map(n=>key(n,n)).join('')+key('INFO','Info','t')+[7,8,9,0].map(n=>key(n,n)).join('');
+$('nav').innerHTML=key('BACK','Voltar')+key('HOME','Início')+key('MUTE','Sem som');
+$('tape').innerHTML=key('PREV',svg('prev'),'','Anterior')+key('REW',svg('rew'),'','Recuar')+key('PLAY',svg('play'),'','Play e pausa')+key('FF',svg('ff'),'','Avançar')+key('NEXT',svg('next'),'','Seguinte');
+
+/* visor de 7 segmentos */
+const S={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','-':'g',O:'abcdef',N:'ceg',F:'aefg',U:'bcdef',L:'def',T:'defg',P:'abefg',E:'adefg',C:'adef',H:'bcefg',A:'abcefg',I:'bc',D:'bcdeg',R:'eg',B:'cdefg',G:'acdef',J:'bcde',S:'afgcd',Y:'bcdfg',' ':''};
+const P={a:'M8 3h24l-5 6H13z',b:'M35 6v21l-6-4V11z',c:'M35 33v21l-6-5V37z',d:'M8 57h24l-5-6H13z',e:'M5 33v21l6-5V37z',f:'M5 6v21l6-4V11z',g:'M9 30l4-3h14l4 3-4 3H13z'};
+$('seg').innerHTML=[0,1,2,3].map(i=>`<g transform="translate(${i*50+4} 0) skewX(-5)">${Object.keys(P).map(s=>`<path d="${P[s]}" data-s="${s}"/>`).join('')}</g>`).join('');
+const digits=[...$('seg').children];
+const seg=t=>{t=(''+t).toUpperCase().padStart(4).slice(-4);digits.forEach((g,i)=>[...g.children].forEach(p=>p.classList.toggle('l',(S[t[i]]||'').includes(p.dataset.s))))};
+let hold=0,st={paired:true,connected:!live,on:true,vol:18,max:100,muted:false};
+const flash=(t,w,ms=1600)=>{hold=Date.now()+ms;seg(t);if(w)$('say').textContent=w;setTimeout(idle,ms+30)};
+const idle=()=>{if(Date.now()<hold)return;
+ if(!st.connected){seg('----');$('say').textContent=st.paired?(st.lost?'TV fora de alcance':'A ligar'):'Toca para ligar'}
+ else if(!st.on){seg('OFF');$('say').textContent='TV desligada'}
+ else{const d=new Date;seg(String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0'));$('say').textContent=live?'TV ligada':'Demonstração'}};
+
+/* som de tecla */
+let ac,sound=store.get('som',true);
+const click=()=>{if(!sound)return;try{ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state!='running')ac.resume();
+ const n=ac.sampleRate*.018|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=1500;g.gain.value=.55;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start()}catch{}};
+
+/* rede: comandos em fila para chegarem pela ordem */
+let q=Promise.resolve(),pending=0;
+const call=async(p,body,ms=5000)=>{const c=new AbortController,t=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(p,body===undefined?{signal:c.signal}:{method:'POST',body,signal:c.signal});const j=await r.json();if(!r.ok)throw Error(j.error||'erro');return j}finally{clearTimeout(t)}};
+const post=(p,b='')=>{if(!live)return Promise.resolve({});pending++;const r=q.then(()=>call(p,b));q=r.catch(()=>{}).then(()=>{pending--});return r};
+const lose=()=>{flash('----','Sem ligação');poll()};
+let ledT;const blink=()=>{$('led').classList.add('lit');clearTimeout(ledT);ledT=setTimeout(()=>$('led').classList.remove('lit'),130)};
+let typed='',typT;
+const send=(k,d)=>{blink();
+ post('key?'+k+(d?','+d:'')).then(()=>{if(/^VOL|MUTE/.test(k))setTimeout(poll,250)},lose);
+ if(live&&!st.connected)return;
+ if(/^\d$/.test(k)){typed=(typed+k).slice(-4);flash(typed,'Canal',2200);clearTimeout(typT);typT=setTimeout(()=>typed='',2200)}
+ else if(!live&&/^VOL/.test(k)){st.muted=false;st.vol=Math.max(0,Math.min(100,st.vol+(k=='VOLUP'?1:-1)));vol()}
+ else if(!live&&k=='MUTE'){st.muted=!st.muted;vol()}
+ else if(!live&&k=='POWER'){st.on=!st.on;hold=0;idle()}};
+const vol=()=>st.muted?flash('--','Sem som'):flash(st.vol,'Volume');
+
+/* toque: repete ao segurar nas setas; OK longo abre o menu da app */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();
+ b.classList.add('on');click();const k=b.dataset.k;let t,long=false;
+ if('hold' in b.dataset)t=setTimeout(()=>{long=true;send(k,'down')},450);
+ else{send(k);if('r' in b.dataset){const rep=()=>{if(pending<2)send(k);t=setTimeout(rep,130)};t=setTimeout(rep,420)}}
+ const up=ev=>{if(ev.pointerId!==e.pointerId)return;clearTimeout(t);b.classList.remove('on');
+  if('hold' in b.dataset){if(long)send(k,'up');else if(ev.type=='pointerup')send(k)}
+  removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
+ addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&e.detail===0)send(b.dataset.k)});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* apps */
+const col=['#c4240f','#2f8f4e','#e0b21c','#2a62b8'];
+let apps=live?[]:['Netflix','YouTube','Spotify','Prime Video','Disney+','RTP Play','Plex','Kodi','Twitch'].map(n=>({id:n.toLowerCase(),name:n}));
+let fav=store.get('fav',null),slot=-1;
+const pick=()=>{const o=[];for(const r of [/netflix/i,/youtube(?!.*(music|kids))/i,/spotify/i,/prime ?video|amazon/i,/disney/i]){const a=apps.find(a=>r.test(a.name+' '+a.id)&&!o.includes(a.id));if(a)o.push(a.id)}for(const a of apps)if(!o.includes(a.id))o.push(a.id);return o.slice(0,4)};
+const favs=()=>{const f=fav||pick();$('fav').replaceChildren(...[0,1,2,3,4].map(i=>{const d=document.createElement('div'),b=document.createElement('button'),s=document.createElement('small'),a=apps.find(a=>a.id==f[i]);
+ b.className='k';s.textContent=i==4?'Apps':a?a.name:'Vazio';b.setAttribute('aria-label',s.textContent);
+ if(i<4){b.style.background=`linear-gradient(color-mix(in srgb,${col[i]},#fff 22%),${col[i]} 55%)`;let t,l;
+  b.onpointerdown=()=>{l=false;b.classList.add('on');click();t=setTimeout(()=>{l=true;b.classList.remove('on');drawer(i)},600)};
+  b.onpointerup=b.onpointercancel=()=>{clearTimeout(t);b.classList.remove('on')};
+  b.onclick=()=>{if(!l)a?open(a):drawer(i)}}
+ else{b.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 3h7.500v7.500H3zm10.500 0H21v7.500h-7.500zM3 13.500h7.500V21H3zm10.500 0H21V21h-7.500z"/></svg>';b.onclick=()=>{click();drawer(-1)}}
+ d.append(b,s);return d}))};
+const open=a=>{blink();post('app',a.id).then(()=>flash('----',a.name),lose)};
+const drawer=async i=>{slot=i;$('aTit').textContent=i<0?'Apps da TV':'Escolher app para a tecla';$('aTxt').textContent=i<0?'Segura uma tecla colorida para trocar a app dela.':'';
+ $('dApps').showModal();if(live&&!apps.length)await load();
+ $('list').replaceChildren(...apps.map(a=>{const b=document.createElement('button');let m;
+  if(live){m=document.createElement('img');m.alt='';m.src='appicon?'+encodeURIComponent(a.id)}else{m=document.createElement('i');m.textContent=a.name[0]}
+  b.append(m,a.name);b.onclick=()=>{if(slot<0)open(a);else{fav=fav||pick();fav[slot]=a.id;store.set('fav',fav);favs()}$('dApps').close()};return b}))};
+const load=async()=>{try{apps=await call('apps');favs()}catch{}};
+const sndTxt=()=>$('snd').textContent=sound?'Som das teclas: sim':'Som das teclas: não';
+$('snd').onclick=()=>{sound=!sound;store.set('som',sound);sndTxt();click()};sndTxt();
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* teclado */
+$('kb').onclick=()=>{click();$('dText').showModal();$('txt').focus()};
+const sendTxt=()=>{const t=$('txt').value;if(!t)return;blink();post('text',t).then(()=>{$('txt').value='';flash('----','Texto enviado')},lose)};
+$('tGo').onclick=sendTxt;$('txt').onkeydown=e=>{if(e.key=='Enter')sendTxt()};
+
+/* emparelhar */
+let shown=false;
+const step=c=>{shown=c;$('pCode').hidden=!c;$('pGo').textContent=c?'Confirmar':'Mostrar código na TV'};
+const pair=()=>{if($('dPair').open)return;step(false);$('pErr').textContent='';$('dPair').showModal()};
+$('pGo').onclick=async()=>{const g=$('pGo');g.disabled=true;$('pErr').textContent='';
+ try{if(!shown){await call('pair','',15000);step(true);$('pin').value='';$('pin').focus()}
+  else{const r=await call('code',$('pin').value,15000);if(r.ok){$('dPair').close();st.paired=true;setTimeout(poll,900);load()}else $('pErr').textContent='Código errado. Confere no ecrã da TV.'}}
+ catch(e){step(false);$('pErr').textContent=shown?'':'Não resultou. Confirma que a TV está ligada e tenta de novo.'}
+ g.disabled=false};
+$('pin').onkeydown=e=>{if(e.key=='Enter')$('pGo').click()};
+$('top').onclick=()=>{if(live&&!st.paired)pair();else poll()};
+
+/* estado */
+let busy=false;
+const poll=async()=>{if(!live){idle();return}if(busy||document.hidden)return;busy=true;const o=st;
+ try{st=await call('state',undefined,3000);if(!st.paired&&o.paired)pair();
+  if(o.connected&&st.connected&&(o.vol!=st.vol||o.muted!=st.muted))vol()}
+ catch{st={...o,connected:false,lost:true}}busy=false;idle()};
+favs();idle();poll();if(live)load();setInterval(poll,2500);document.addEventListener('visibilitychange',poll);
+}
+</script></body></html>
